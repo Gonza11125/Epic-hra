@@ -104,12 +104,12 @@ local menu = UI.new("Frame", { Name = "Menu", BackgroundTransparency = 1, Size =
 UI.new("UIGridLayout", { CellSize = UDim2.fromOffset(88, 88), CellPadding = UDim2.fromOffset(14, 20), SortOrder = Enum.SortOrder.LayoutOrder, Parent = menu })
 
 local menuDefs = {
-	{ "Shop", "🛒", Color3.fromRGB(255, 70, 90) },
-	{ "Pets", "🐾", Color3.fromRGB(255, 150, 40) },
-	{ "Index", "📖", Color3.fromRGB(60, 140, 255) },
-	{ "Rebirth", "🔁", Color3.fromRGB(70, 210, 80) },
-	{ "Upgrades", "⚡", Color3.fromRGB(255, 200, 40) },
-	{ "Daily", "🎁", Color3.fromRGB(255, 90, 180) },
+	{ "Shop", "🛒", Color3.fromRGB(236, 34, 64) },
+	{ "Pets", "🐾", Color3.fromRGB(255, 118, 0) },
+	{ "Index", "📖", Color3.fromRGB(22, 118, 255) },
+	{ "Rebirth", "🔁", Color3.fromRGB(30, 190, 52) },
+	{ "Upgrades", "⚡", Color3.fromRGB(140, 50, 255) },
+	{ "Daily", "🎁", Color3.fromRGB(240, 40, 150) },
 }
 local menuButtons = {}
 for i, d in ipairs(menuDefs) do
@@ -124,7 +124,7 @@ function App.SetDailyBadge(on)
 end
 
 -- Nastavení vpravo
-local settingsBtn = UI.SquareButton({ Name = "Settings", Text = "Settings", Emoji = "⚙️", Color = Color3.fromRGB(120, 130, 160), Parent = root,
+local settingsBtn = UI.SquareButton({ Name = "Settings", Text = "Settings", Emoji = "⚙️", Color = Color3.fromRGB(64, 96, 220), Parent = root,
 	OnClick = function() windows.Settings:Toggle() end })
 settingsBtn.Holder.Size = UDim2.fromOffset(76, 76)
 settingsBtn.Holder.Position = UDim2.new(1, -96, 0.5, -60)
@@ -138,17 +138,17 @@ UI.new("UIListLayout", { Padding = UDim.new(0, 8), Parent = boosts })
 -- ------------------------------------------------------------
 local wallet = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(340, 150), Position = UDim2.new(0, 18, 1, -18), AnchorPoint = Vector2.new(0, 1), Parent = root })
 
-local coinPill = UI.Panel({ Color = Color3.fromRGB(34, 36, 62), Size = UDim2.fromOffset(330, 66), Position = UDim2.fromOffset(0, 10), Parent = wallet, Corner = UDim.new(1, 0), StrokeSize = 4 })
+local coinPill = UI.Panel({ Color = Color3.fromRGB(58, 36, 150), Size = UDim2.fromOffset(330, 66), Position = UDim2.fromOffset(0, 10), Parent = wallet, Corner = UDim.new(1, 0), StrokeSize = 5, Gloss = true })
 local coinScale = UI.new("UIScale", { Parent = coinPill })
-local coinIconBg = UI.Panel({ Color = UI.Colors.Gold, Size = UDim2.fromOffset(78, 78), Position = UDim2.fromOffset(-10, -6), Parent = coinPill, Corner = UDim.new(1, 0), StrokeSize = 4 })
+local coinIconBg = UI.Panel({ Color = UI.Colors.Gold, Size = UDim2.fromOffset(78, 78), Position = UDim2.fromOffset(-10, -6), Parent = coinPill, Corner = UDim.new(1, 0), StrokeSize = 5, Gloss = true })
 local coinIcon = UI.new("TextLabel", { BackgroundTransparency = 1, Text = "💰", TextScaled = true, Size = UDim2.fromScale(0.72, 0.72), Position = UDim2.fromScale(0.14, 0.12), Parent = coinIconBg })
 App.CoinTarget = coinIconBg
 local coinText = UI.Text({ Text = "0", TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 0.78, 0), Position = UDim2.new(0, 80, 0.11, 0), Stroke = 4, Parent = coinPill, MaxText = 46 })
-UI.new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 250, 200), Color3.fromRGB(255, 190, 30)), Parent = coinText })
+UI.new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 236, 90), Color3.fromRGB(255, 160, 0)), Parent = coinText })
 
-local multPill = UI.Panel({ Color = Color3.fromRGB(70, 200, 80), Size = UDim2.fromOffset(250, 34), Position = UDim2.fromOffset(40, 84), Parent = wallet, Corner = UDim.new(1, 0) })
+local multPill = UI.Panel({ Color = UI.Colors.Green, Size = UDim2.fromOffset(250, 34), Position = UDim2.fromOffset(40, 84), Parent = wallet, Corner = UDim.new(1, 0), StrokeSize = 4, Gloss = true })
 local multText = UI.Text({ Text = "", Size = UDim2.new(1, -20, 0.74, 0), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), Parent = multPill, MaxText = 22 })
-local friendText = UI.Text({ Text = "", TextColor3 = Color3.fromRGB(140, 255, 160), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(300, 22), Position = UDim2.fromOffset(46, 124), Parent = wallet, MaxText = 20, Stroke = 2 })
+local friendText = UI.Text({ Text = "", TextColor3 = Color3.fromRGB(90, 255, 120), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(300, 22), Position = UDim2.fromOffset(46, 124), Parent = wallet, MaxText = 20, Stroke = 3 })
 
 local displayedCoins = 0
 function App.BumpCoins()
@@ -162,21 +162,21 @@ end
 --  HUD – level dole uprostřed
 -- ------------------------------------------------------------
 local levelHolder = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(420, 70), Position = UDim2.new(0.5, 0, 1, -20), AnchorPoint = Vector2.new(0.5, 1), Parent = root })
-local levelBadge = UI.Panel({ Color = UI.Colors.Blue, Size = UDim2.fromOffset(150, 34), Position = UDim2.new(0.5, 0, 0, 0), AnchorPoint = Vector2.new(0.5, 0), Parent = levelHolder, Corner = UDim.new(1, 0) })
+local levelBadge = UI.Panel({ Color = UI.Colors.Blue, Size = UDim2.fromOffset(150, 34), Position = UDim2.new(0.5, 0, 0, 0), AnchorPoint = Vector2.new(0.5, 0), Parent = levelHolder, Corner = UDim.new(1, 0), StrokeSize = 4, Gloss = true })
 levelBadge.ZIndex = 3
 local levelText = UI.Text({ Text = "LEVEL 1", Size = UDim2.new(1, -16, 0.74, 0), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 4, Parent = levelBadge })
-local xpBar = UI.ProgressBar({ Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 38), Color = Color3.fromRGB(90, 200, 255), Parent = levelHolder })
+local xpBar = UI.ProgressBar({ Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 38), Color = UI.Colors.Cyan, Parent = levelHolder })
 
 -- ------------------------------------------------------------
 --  Zóna – banner nahoře při vstupu
 -- ------------------------------------------------------------
-local zoneBanner = UI.Panel({ Color = UI.Colors.Panel, Size = UDim2.fromOffset(360, 56), Position = UDim2.new(0.5, 0, 0, -80), AnchorPoint = Vector2.new(0.5, 0), Parent = root, Corner = UDim.new(1, 0), StrokeSize = 4 })
+local zoneBanner = UI.Panel({ Color = UI.Colors.Panel, Size = UDim2.fromOffset(360, 56), Position = UDim2.new(0.5, 0, 0, -80), AnchorPoint = Vector2.new(0.5, 0), Parent = root, Corner = UDim.new(1, 0), StrokeSize = 5, Gloss = true })
 local zoneText = UI.Text({ Text = "", Size = UDim2.new(1, -30, 0.7, 0), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), Parent = zoneBanner, Stroke = 3 })
 local currentZone = 0
 local function showZone(i)
 	local zone = Config.Zones[i]
 	zoneText.Text = zone.Emoji .. " " .. zone.Name
-	zoneBanner.BackgroundColor3 = UI.darken(zone.Accent, 0.75)
+	UI.setColor(zoneBanner, UI.darken(zone.Accent, 0.8))
 	UI.tween(zoneBanner, 0.4, { Position = UDim2.new(0.5, 0, 0, 16) }, Enum.EasingStyle.Back)
 	task.delay(2.5, function()
 		if currentZone == i then
@@ -220,7 +220,10 @@ function App.ApplySetting(key, value)
 			if e then e.Enabled = not value end
 		end
 		local atm = Lighting:FindFirstChildOfClass("Atmosphere")
-		if atm then atm.Density = value and 0 or 0.28 end
+		if atm then
+			if atm:GetAttribute("BaseDensity") == nil then atm:SetAttribute("BaseDensity", atm.Density) end
+			atm.Density = value and 0 or atm:GetAttribute("BaseDensity")
+		end
 		for _, d in ipairs(workspace:GetDescendants()) do
 			if d:IsA("ParticleEmitter") or d:IsA("Sparkles") then
 				d.Enabled = not value
@@ -293,7 +296,7 @@ StateEvent.OnClientEvent:Connect(function(state)
 	end
 	for _, pass in ipairs(Config.GamePasses) do
 		if state.Passes[pass.Key] then
-			local tile = UI.Panel({ Color = pass.Color, Size = UDim2.fromOffset(52, 52), Parent = boosts, Corner = UDim.new(0, 12) })
+			local tile = UI.Panel({ Color = pass.Color, Size = UDim2.fromOffset(52, 52), Parent = boosts, Corner = UDim.new(0, 14), StrokeSize = 4, Gloss = true })
 			UI.new("TextLabel", { BackgroundTransparency = 1, Text = pass.Emoji, TextScaled = true, Size = UDim2.fromScale(0.76, 0.76), Position = UDim2.fromScale(0.12, 0.12), Parent = tile })
 		end
 	end
@@ -446,9 +449,9 @@ local function makePet(name)
 	ring.CanQuery = false
 	ring.CanTouch = false
 	ring.CastShadow = false
-	ring.Material = Enum.Material.Neon
-	ring.Color = def.Rarity == "Secret" and Color3.new(1, 1, 1) or rar.Color
-	ring.Transparency = 0.35
+	ring.Material = Enum.Material.SmoothPlastic
+	ring.Color = def.Rarity == "Secret" and Color3.fromRGB(30, 20, 50) or rar.Color
+	ring.Transparency = 0
 	ring.Size = Vector3.new(0.15, 2.6, 2.6)
 	ring.Parent = p
 

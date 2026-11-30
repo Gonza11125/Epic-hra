@@ -43,7 +43,7 @@ function Effects.Notify(text, kind)
 
 	toastOrder = toastOrder + 1
 	local holder = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, 480, 0, 50), LayoutOrder = toastOrder, Parent = toastHolder })
-	local panel = UI.Panel({ Color = color, Size = UDim2.fromScale(1, 1), Parent = holder, Corner = UDim.new(0, 14) })
+	local panel = UI.Panel({ Color = color, Size = UDim2.fromScale(1, 1), Parent = holder, Corner = UDim.new(0, 16), StrokeSize = 4, Gloss = true })
 	local scale = UI.new("UIScale", { Scale = 0.3, Parent = panel })
 	UI.Text({ Text = text, Size = UDim2.new(1, -24, 0.68, 0), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), Parent = panel, MaxText = 28 })
 	UI.tween(scale, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
@@ -105,7 +105,7 @@ function Effects.Banner(title, subtitle, color, emoji)
 	local scale = UI.new("UIScale", { Scale = 0, Parent = holder })
 	local rays = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(500, 500), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 90, Parent = holder })
 	for i = 1, 10 do
-		local r = UI.new("Frame", { BackgroundColor3 = color, BackgroundTransparency = 0.55, BorderSizePixel = 0, Size = UDim2.new(0, 34, 1, 0), Position = UDim2.fromScale(0.5, 0.5),
+		local r = UI.new("Frame", { BackgroundColor3 = color, BackgroundTransparency = 0.25, BorderSizePixel = 0, Size = UDim2.new(0, 34, 1, 0), Position = UDim2.fromScale(0.5, 0.5),
 			AnchorPoint = Vector2.new(0.5, 0.5), Rotation = i * 18, ZIndex = 90, Parent = rays })
 		UI.new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.2), NumberSequenceKeypoint.new(1, 1) }), Parent = r })
 	end
@@ -200,13 +200,13 @@ local function playHatch(info)
 	local egg = UI.new("Frame", { BackgroundColor3 = eggColor, Size = UDim2.fromOffset(190, 240), Position = UDim2.fromScale(0.5, 1.4), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 86, Parent = layer })
 	UI.corner(egg, UDim.new(0.5, 0))
 	UI.stroke(egg, 6, UI.Colors.Ink, true)
-	UI.new("UIGradient", { Rotation = 60, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(150, 150, 165)), Parent = egg })
+	UI.fill(egg, eggColor, 60)
 	local spots = { { 0.25, 0.3, 40 }, { 0.65, 0.22, 28 }, { 0.6, 0.6, 46 }, { 0.22, 0.68, 30 } }
 	for _, s in ipairs(spots) do
-		local spot = UI.new("Frame", { BackgroundColor3 = UI.darken(eggColor, 0.82), Size = UDim2.fromOffset(s[3], s[3]), Position = UDim2.fromScale(s[1], s[2]), ZIndex = 87, Parent = egg })
+		local spot = UI.new("Frame", { BackgroundColor3 = UI.darken(eggColor, 0.72), Size = UDim2.fromOffset(s[3], s[3]), Position = UDim2.fromScale(s[1], s[2]), ZIndex = 87, Parent = egg })
 		UI.corner(spot, UDim.new(1, 0))
 	end
-	local shine = UI.new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.45, Size = UDim2.fromOffset(34, 60), Position = UDim2.fromScale(0.2, 0.12), Rotation = 20, ZIndex = 88, Parent = egg })
+	local shine = UI.new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.75, Size = UDim2.fromOffset(28, 56), Position = UDim2.fromScale(0.2, 0.12), Rotation = 20, ZIndex = 88, Parent = egg })
 	UI.corner(shine, UDim.new(1, 0))
 
 	App.Play("Hatch")
@@ -231,13 +231,17 @@ local function playHatch(info)
 	local rays = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 86, Parent = stage })
 	local rayColor = pet.Rarity == "Secret" and Color3.fromRGB(255, 255, 255) or rarity.Color
 	for i = 1, 12 do
-		local r = UI.new("Frame", { BackgroundColor3 = rayColor, BackgroundTransparency = 0.4, BorderSizePixel = 0, Size = UDim2.new(0, 46, 1, 0), Position = UDim2.fromScale(0.5, 0.5),
+		local r = UI.new("Frame", { BackgroundColor3 = rayColor, BackgroundTransparency = 0.15, BorderSizePixel = 0, Size = UDim2.new(0, 46, 1, 0), Position = UDim2.fromScale(0.5, 0.5),
 			AnchorPoint = Vector2.new(0.5, 0.5), Rotation = i * 15, ZIndex = 86, Parent = rays })
 		UI.new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) }), Parent = r })
 	end
-	local glow = UI.new("Frame", { BackgroundColor3 = rayColor, BackgroundTransparency = 0.3, Size = UDim2.fromOffset(230, 230), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 87, Parent = stage })
+	local glow = UI.new("Frame", { BackgroundColor3 = rayColor, BackgroundTransparency = 0, Size = UDim2.fromOffset(230, 230), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 87, Parent = stage })
 	UI.corner(glow, UDim.new(1, 0))
-	UI.new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) }), Parent = glow })
+	UI.fill(glow, rayColor)
+	UI.stroke(glow, 6, UI.Colors.Ink, true)
+	local ring = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -24, 1, -24), Position = UDim2.fromOffset(12, 12), ZIndex = 87, Parent = glow })
+	UI.corner(ring, UDim.new(1, 0))
+	UI.stroke(ring, 4, UI.lighten(rayColor, 0.35), true)
 
 	local petLabel = UI.new("TextLabel", { BackgroundTransparency = 1, Text = pet.Emoji, TextScaled = true, Size = UDim2.fromOffset(200, 200), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 88, Parent = stage })
 	local petScale = UI.new("UIScale", { Scale = 0, Parent = petLabel })

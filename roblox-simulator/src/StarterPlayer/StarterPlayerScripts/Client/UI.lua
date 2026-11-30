@@ -1,6 +1,7 @@
 -- ============================================================
 --  UI knihovna – „simulator“ styl jako v top Roblox hrách
---  tlusté obrysy, gradienty, lesk, stíny, odskakující animace
+--  plné syté barvy, tlusté tmavé obrysy, gradient v rámci
+--  jednoho odstínu (žádné vybělení), úzký lesk, odskakující animace
 -- ============================================================
 
 local TweenService = game:GetService("TweenService")
@@ -9,19 +10,23 @@ local Lighting = game:GetService("Lighting")
 local UI = {}
 
 UI.Font = Enum.Font.FredokaOne
+
+-- Sytá paleta – všechno plné, nic průhledné
 UI.Colors = {
-	Ink = Color3.fromRGB(24, 20, 40),
-	Panel = Color3.fromRGB(44, 48, 82),
-	PanelLight = Color3.fromRGB(64, 70, 120),
+	Ink = Color3.fromRGB(26, 14, 54),        -- obrysy a stíny
+	Panel = Color3.fromRGB(64, 44, 156),     -- tmavě indigová
+	PanelLight = Color3.fromRGB(96, 72, 214),
 	White = Color3.fromRGB(255, 255, 255),
-	Gold = Color3.fromRGB(255, 205, 50),
-	Green = Color3.fromRGB(70, 215, 80),
-	Red = Color3.fromRGB(255, 70, 80),
-	Blue = Color3.fromRGB(60, 160, 255),
-	Purple = Color3.fromRGB(165, 90, 255),
-	Orange = Color3.fromRGB(255, 145, 40),
-	Pink = Color3.fromRGB(255, 90, 170),
-	Gray = Color3.fromRGB(140, 145, 160),
+	Gold = Color3.fromRGB(255, 192, 0),
+	Yellow = Color3.fromRGB(255, 214, 0),
+	Green = Color3.fromRGB(38, 204, 56),
+	Red = Color3.fromRGB(238, 38, 58),
+	Blue = Color3.fromRGB(24, 132, 255),
+	Cyan = Color3.fromRGB(0, 196, 232),
+	Purple = Color3.fromRGB(146, 56, 255),
+	Orange = Color3.fromRGB(255, 124, 0),
+	Pink = Color3.fromRGB(255, 50, 150),
+	Gray = Color3.fromRGB(112, 116, 142),
 }
 
 UI.PlaySound = function() end -- nastaví Main.client
@@ -52,14 +57,19 @@ function UI.tween(inst, time, props, style, dir)
 	return t
 end
 
+-- Ztmavení se zachováním odstínu (a mírně vyšší sytostí)
 function UI.darken(c, f)
 	f = f or 0.6
-	return Color3.new(c.R * f, c.G * f, c.B * f)
+	local h, s, v = c:ToHSV()
+	return Color3.fromHSV(h, math.min(1, s * 1.06), v * f)
 end
 
+-- Zesvětlení se zachováním odstínu (nezbělá do šeda)
 function UI.lighten(c, f)
 	f = f or 0.35
-	return c:Lerp(Color3.new(1, 1, 1), f)
+	local h, s, v = c:ToHSV()
+	local nv = math.min(1, v + (1 - v) * f + v * f * 0.5)
+	return Color3.fromHSV(h, s * (1 - f * 0.35), nv)
 end
 
 function UI.corner(parent, radius)
@@ -76,16 +86,45 @@ function UI.stroke(parent, thickness, color, border)
 	})
 end
 
--- Světlo nahoře, stín dole – dodá „3D“ vzhled
-function UI.shine(parent, bottom)
-	return UI.new("UIGradient", {
-		Rotation = 90,
-		Color = ColorSequence.new(Color3.new(1, 1, 1), bottom or Color3.fromRGB(185, 185, 195)),
-		Parent = parent,
+-- Výplň plnou barvou: nahoře světlejší odstín, uprostřed barva, dole tmavší.
+-- Podklad je bílý a barvu nese gradient, takže výsledek je přesně ta barva.
+function UI.fill(frame, color, rotation)
+	frame.BackgroundColor3 = Color3.new(1, 1, 1)
+	frame.BackgroundTransparency = 0
+	local g = frame:FindFirstChild("Fill")
+	if not g then
+		g = UI.new("UIGradient", { Name = "Fill", Rotation = rotation or 90, Parent = frame })
+	end
+	g.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, UI.lighten(color, 0.22)),
+		ColorSequenceKeypoint.new(0.5, color),
+		ColorSequenceKeypoint.new(1, UI.darken(color, 0.72)),
 	})
+	frame:SetAttribute("FillColor", color)
+	return g
 end
 
--- Textový štítek s černým obrysem (cartoon text)
+-- Změna barvy panelu / tlačítka vytvořeného přes UI.fill
+function UI.setColor(frame, color)
+	return UI.fill(frame, color)
+end
+
+-- Kompatibilita: obarví podle aktuální barvy pozadí
+function UI.shine(parent, color)
+	return UI.fill(parent, color or parent:GetAttribute("FillColor") or parent.BackgroundColor3)
+end
+
+-- Úzký lesklý proužek nahoře (max ~22 % bílé)
+function UI.gloss(parent, zindex)
+	local g = UI.new("Frame", {
+		Name = "Gloss", BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.78, BorderSizePixel = 0,
+		Size = UDim2.new(1, -14, 0.24, 0), Position = UDim2.new(0, 7, 0, 4), ZIndex = zindex or parent.ZIndex, Parent = parent,
+	})
+	UI.corner(g, UDim.new(1, 0))
+	return g
+end
+
+-- Textový štítek s tmavým obrysem (cartoon text)
 function UI.Text(props)
 	local t = UI.new("TextLabel", {
 		BackgroundTransparency = 1,
@@ -94,7 +133,7 @@ function UI.Text(props)
 		TextScaled = true,
 		Text = "",
 	})
-	local strokeSize = props.Stroke or 2.5
+	local strokeSize = props.Stroke or 3
 	for k, v in pairs(props) do
 		if k ~= "Parent" and k ~= "Stroke" and k ~= "MaxText" then t[k] = v end
 	end
@@ -106,15 +145,18 @@ function UI.Text(props)
 	return t
 end
 
--- Jemné diagonální proužky jako vzor na pozadí okna
-function UI.pattern(parent, transparency)
-	local f = UI.new("Frame", { Name = "Pattern", BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.fromScale(1, 1), ZIndex = parent.ZIndex, Parent = parent })
+-- Jemné diagonální proužky v TMAVŠÍM odstínu téže barvy (žádná bílá)
+function UI.pattern(parent, color)
+	local base = color or parent:GetAttribute("FillColor") or parent.BackgroundColor3
+	local f = UI.new("Frame", {
+		Name = "Pattern", BackgroundColor3 = UI.darken(base, 0.7), BorderSizePixel = 0, Size = UDim2.fromScale(1, 1),
+		ZIndex = parent.ZIndex, Parent = parent,
+	})
 	UI.corner(f, UDim.new(0, 16))
 	local kps = {}
-	local stripes = 9
+	local stripes = 11
 	for i = 0, stripes do
-		local t = i / stripes
-		table.insert(kps, NumberSequenceKeypoint.new(t, (i % 2 == 0) and (transparency or 0.93) or 1))
+		table.insert(kps, NumberSequenceKeypoint.new(i / stripes, (i % 2 == 0) and 0.72 or 1))
 	end
 	UI.new("UIGradient", { Rotation = 35, Transparency = NumberSequence.new(kps), Parent = f })
 	return f
@@ -123,7 +165,7 @@ end
 -- ------------------------------------------------------------
 --  Tlačítko
 -- ------------------------------------------------------------
--- opts: Text, Color, Size, Position, AnchorPoint, Parent, OnClick, Emoji, TextColor
+-- opts: Text, Color, Size, Position, AnchorPoint, Parent, OnClick, TextColor, Corner, MaxText
 function UI.Button(opts)
 	local color = opts.Color or UI.Colors.Green
 	local holder = UI.new("Frame", {
@@ -138,51 +180,48 @@ function UI.Button(opts)
 	local scale = UI.new("UIScale", { Parent = holder })
 
 	local shadow = UI.new("Frame", {
-		Name = "Shadow", BackgroundColor3 = UI.darken(color, 0.45), Size = UDim2.new(1, 0, 1, 0), Position = UDim2.fromOffset(0, 5), Parent = holder,
+		Name = "Shadow", BackgroundColor3 = UI.darken(color, 0.42), Size = UDim2.new(1, 0, 1, 0), Position = UDim2.fromOffset(0, 6), Parent = holder,
 	})
 	UI.corner(shadow, opts.Corner)
-	UI.stroke(shadow, 3, UI.Colors.Ink)
+	UI.stroke(shadow, 4, UI.Colors.Ink, true)
 
 	local face = UI.new("TextButton", {
-		Name = "Face", AutoButtonColor = false, Text = "", BackgroundColor3 = color, Size = UDim2.fromScale(1, 1), Parent = holder,
+		Name = "Face", AutoButtonColor = false, Text = "", Size = UDim2.fromScale(1, 1), Parent = holder,
 	})
 	UI.corner(face, opts.Corner)
-	UI.stroke(face, 3, UI.Colors.Ink, true)
-	UI.shine(face)
-
-	local gloss = UI.new("Frame", {
-		Name = "Gloss", BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.78, Size = UDim2.new(1, -10, 0.42, 0),
-		Position = UDim2.fromOffset(5, 4), Parent = face,
-	})
-	UI.corner(gloss, UDim.new(0, 10))
+	UI.stroke(face, 4, UI.Colors.Ink, true)
+	UI.fill(face, color)
+	UI.gloss(face)
 
 	local label = UI.Text({
 		Name = "Label", Text = opts.Text or "", TextColor3 = opts.TextColor or UI.Colors.White,
-		Size = UDim2.new(1, -16, 0.72, 0), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), Parent = face,
-		MaxText = opts.MaxText or 34,
+		Size = UDim2.new(1, -16, 0.7, 0), Position = UDim2.fromScale(0.5, 0.52), AnchorPoint = Vector2.new(0.5, 0.5), Parent = face,
+		MaxText = opts.MaxText or 34, Stroke = 3,
 	})
 
 	local obj = { Holder = holder, Face = face, Label = label, Color = color, Enabled = true }
 
+	local function paint(c)
+		UI.fill(face, c)
+		shadow.BackgroundColor3 = UI.darken(c, 0.42)
+	end
 	function obj:SetColor(c)
 		self.Color = c
-		face.BackgroundColor3 = c
-		shadow.BackgroundColor3 = UI.darken(c, 0.45)
+		paint(c)
 	end
 	function obj:SetText(t)
 		label.Text = t
 	end
 	function obj:SetEnabled(on)
 		self.Enabled = on
-		face.BackgroundColor3 = on and self.Color or UI.Colors.Gray
-		shadow.BackgroundColor3 = UI.darken(on and self.Color or UI.Colors.Gray, 0.45)
+		paint(on and self.Color or UI.Colors.Gray)
 	end
 
 	face.MouseEnter:Connect(function() UI.tween(scale, 0.12, { Scale = 1.06 }) end)
 	face.MouseLeave:Connect(function() UI.tween(scale, 0.12, { Scale = 1 }) end)
 	face.MouseButton1Down:Connect(function()
-		UI.tween(scale, 0.08, { Scale = 0.92 })
-		UI.tween(face, 0.08, { Position = UDim2.fromOffset(0, 3) })
+		UI.tween(scale, 0.08, { Scale = 0.94 })
+		UI.tween(face, 0.08, { Position = UDim2.fromOffset(0, 4) })
 	end)
 	face.MouseButton1Up:Connect(function()
 		UI.tween(scale, 0.18, { Scale = 1 }, Enum.EasingStyle.Back)
@@ -201,25 +240,29 @@ function UI.SquareButton(opts)
 	local color = opts.Color
 	local holder = UI.new("Frame", { Name = opts.Name, BackgroundTransparency = 1, LayoutOrder = opts.LayoutOrder or 0, Parent = opts.Parent })
 	local scale = UI.new("UIScale", { Parent = holder })
-	local shadow = UI.new("Frame", { BackgroundColor3 = UI.darken(color, 0.45), Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(0, 5), Parent = holder })
-	UI.corner(shadow, UDim.new(0, 16))
-	UI.stroke(shadow, 3.5, UI.Colors.Ink)
-	local face = UI.new("TextButton", { AutoButtonColor = false, Text = "", BackgroundColor3 = color, Size = UDim2.fromScale(1, 1), Parent = holder })
-	UI.corner(face, UDim.new(0, 16))
-	UI.stroke(face, 3.5, UI.Colors.Ink, true)
-	UI.shine(face, Color3.fromRGB(170, 170, 180))
-	local gloss = UI.new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.75, Size = UDim2.new(1, -12, 0.4, 0), Position = UDim2.fromOffset(6, 5), Parent = face })
-	UI.corner(gloss, UDim.new(0, 12))
+	local shadow = UI.new("Frame", { BackgroundColor3 = UI.darken(color, 0.42), Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(0, 6), Parent = holder })
+	UI.corner(shadow, UDim.new(0, 18))
+	UI.stroke(shadow, 4.5, UI.Colors.Ink)
+	local face = UI.new("TextButton", { AutoButtonColor = false, Text = "", Size = UDim2.fromScale(1, 1), Parent = holder })
+	UI.corner(face, UDim.new(0, 18))
+	UI.stroke(face, 4.5, UI.Colors.Ink, true)
+	UI.fill(face, color)
+	-- vnitřní tmavší rámeček = hloubka
+	local inset = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -10, 1, -10), Position = UDim2.fromOffset(5, 5), Parent = face })
+	UI.corner(inset, UDim.new(0, 14))
+	UI.stroke(inset, 2.5, UI.darken(color, 0.62), true)
+	UI.gloss(face)
 	local icon = UI.new("TextLabel", {
 		BackgroundTransparency = 1, Text = opts.Emoji, TextScaled = true, Font = UI.Font,
 		Size = UDim2.fromScale(0.66, 0.66), Position = UDim2.fromScale(0.5, 0.42), AnchorPoint = Vector2.new(0.5, 0.5), Rotation = opts.Tilt or -6, Parent = face,
 	})
-	UI.Text({ Text = opts.Text, Size = UDim2.new(1.1, 0, 0.32, 0), Position = UDim2.new(0.5, 0, 1, -4), AnchorPoint = Vector2.new(0.5, 0.5), Stroke = 3, Parent = face, ZIndex = 3 })
+	UI.Text({ Text = opts.Text, Size = UDim2.new(1.12, 0, 0.32, 0), Position = UDim2.new(0.5, 0, 1, -4), AnchorPoint = Vector2.new(0.5, 0.5), Stroke = 3.5, Parent = face, ZIndex = 3 })
 
-	local badge = UI.new("Frame", { Name = "Badge", Visible = false, BackgroundColor3 = UI.Colors.Red, Size = UDim2.fromOffset(26, 26), Position = UDim2.new(1, -14, 0, -10), ZIndex = 4, Parent = face })
+	local badge = UI.new("Frame", { Name = "Badge", Visible = false, Size = UDim2.fromOffset(28, 28), Position = UDim2.new(1, -16, 0, -12), ZIndex = 4, Parent = face })
 	UI.corner(badge, UDim.new(1, 0))
-	UI.stroke(badge, 2.5, UI.Colors.Ink, true)
-	UI.Text({ Text = "!", Size = UDim2.fromScale(0.8, 0.8), Position = UDim2.fromScale(0.1, 0.1), ZIndex = 5, Parent = badge, Stroke = 1.5 })
+	UI.stroke(badge, 3, UI.Colors.Ink, true)
+	UI.fill(badge, UI.Colors.Red)
+	UI.Text({ Text = "!", Size = UDim2.fromScale(0.8, 0.8), Position = UDim2.fromScale(0.1, 0.1), ZIndex = 5, Parent = badge, Stroke = 2 })
 
 	face.MouseEnter:Connect(function()
 		UI.tween(scale, 0.15, { Scale = 1.08 }, Enum.EasingStyle.Back)
@@ -251,17 +294,22 @@ function UI.SquareButton(opts)
 end
 
 -- ------------------------------------------------------------
---  Panel (karta / box)
+--  Panel (karta / box) – vždy plná barva
 -- ------------------------------------------------------------
 function UI.Panel(props)
 	local color = props.Color or UI.Colors.PanelLight
 	local f = UI.new("Frame", {
 		Name = props.Name or "Panel", BackgroundColor3 = color, Size = props.Size or UDim2.fromScale(1, 1), Position = props.Position or UDim2.new(),
-		AnchorPoint = props.AnchorPoint or Vector2.new(), LayoutOrder = props.LayoutOrder or 0, BackgroundTransparency = props.Transparency or 0, Parent = props.Parent,
+		AnchorPoint = props.AnchorPoint or Vector2.new(), LayoutOrder = props.LayoutOrder or 0, BackgroundTransparency = 0, Parent = props.Parent,
 	})
 	UI.corner(f, props.Corner or UDim.new(0, 14))
-	UI.stroke(f, props.StrokeSize or 3, props.StrokeColor or UI.Colors.Ink, true)
-	if props.Shine ~= false then UI.shine(f, props.ShineBottom) end
+	UI.stroke(f, props.StrokeSize or 3.5, props.StrokeColor or UI.Colors.Ink, true)
+	if props.Shine ~= false then
+		UI.fill(f, color)
+	else
+		f:SetAttribute("FillColor", color)
+	end
+	if props.Gloss then UI.gloss(f) end
 	return f
 end
 
@@ -274,13 +322,14 @@ function UI.ProgressBar(props)
 		LayoutOrder = props.LayoutOrder or 0, Parent = props.Parent,
 	})
 	UI.corner(bg, UDim.new(1, 0))
-	UI.stroke(bg, 3, UI.Colors.Ink, true)
-	local fill = UI.new("Frame", { BackgroundColor3 = props.Color or UI.Colors.Green, Size = UDim2.fromScale(0, 1), Parent = bg })
+	UI.stroke(bg, 3.5, UI.Colors.Ink, true)
+	local track = UI.new("Frame", { BackgroundColor3 = Color3.fromRGB(48, 34, 92), Size = UDim2.new(1, -6, 1, -6), Position = UDim2.fromOffset(3, 3), Parent = bg })
+	UI.corner(track, UDim.new(1, 0))
+	local fill = UI.new("Frame", { Size = UDim2.fromScale(0, 1), Parent = track })
 	UI.corner(fill, UDim.new(1, 0))
-	UI.shine(fill, Color3.fromRGB(160, 160, 170))
-	local gloss = UI.new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.7, Size = UDim2.new(1, -8, 0.35, 0), Position = UDim2.new(0, 4, 0.1, 0), Parent = fill })
-	UI.corner(gloss, UDim.new(1, 0))
-	local text = UI.Text({ Text = "", Size = UDim2.new(1, -12, 0.85, 0), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 3, Parent = bg, Stroke = 2 })
+	UI.fill(fill, props.Color or UI.Colors.Green)
+	UI.gloss(fill)
+	local text = UI.Text({ Text = "", Size = UDim2.new(1, -12, 0.82, 0), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 3, Parent = bg, Stroke = 2.5 })
 
 	local obj = { Frame = bg, Fill = fill, Text = text }
 	function obj:Set(alpha, label)
@@ -296,14 +345,15 @@ end
 --  Přepínač ON/OFF (Settings)
 -- ------------------------------------------------------------
 function UI.Toggle(props)
-	local row = UI.Panel({ Name = props.Name, Size = UDim2.new(1, -8, 0, 54), LayoutOrder = props.LayoutOrder, Color = UI.Colors.PanelLight, Parent = props.Parent })
-	local iconBg = UI.Panel({ Size = UDim2.fromOffset(42, 42), Position = UDim2.fromOffset(6, 6), Color = props.Color or UI.Colors.Blue, Parent = row, Corner = UDim.new(0, 10) })
-	UI.new("TextLabel", { BackgroundTransparency = 1, Text = props.Emoji, TextScaled = true, Size = UDim2.fromScale(0.75, 0.75), Position = UDim2.fromScale(0.125, 0.125), Parent = iconBg })
-	UI.Text({ Text = props.Text, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -180, 0, 30), Position = UDim2.new(0, 60, 0.5, -15), Parent = row })
+	local rowColor = props.RowColor or UI.Colors.PanelLight
+	local row = UI.Panel({ Name = props.Name, Size = UDim2.new(1, -8, 0, 56), LayoutOrder = props.LayoutOrder, Color = rowColor, Parent = props.Parent })
+	local iconBg = UI.Panel({ Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(6, 6), Color = props.Color or UI.Colors.Blue, Parent = row, Corner = UDim.new(0, 12), Gloss = true })
+	UI.new("TextLabel", { BackgroundTransparency = 1, Text = props.Emoji, TextScaled = true, Size = UDim2.fromScale(0.72, 0.72), Position = UDim2.fromScale(0.14, 0.14), Parent = iconBg })
+	UI.Text({ Text = props.Text, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -180, 0, 30), Position = UDim2.new(0, 62, 0.5, -15), Parent = row })
 
 	local btn
 	btn = UI.Button({
-		Size = UDim2.fromOffset(96, 40), Position = UDim2.new(1, -106, 0.5, -22), Parent = row, Text = "ON", Color = UI.Colors.Green, MaxText = 26,
+		Size = UDim2.fromOffset(100, 42), Position = UDim2.new(1, -110, 0.5, -24), Parent = row, Text = "ON", Color = UI.Colors.Green, MaxText = 26,
 		OnClick = function()
 			props.OnChange(not btn.Value)
 		end,
@@ -329,9 +379,14 @@ local function setBlur(size)
 end
 
 -- opts: Title, Emoji, Color, Size (Vector2), Parent
+-- Vrací w s barvami: w.Color, w.Dark (podklad obsahu), w.Card (karty), w.CardLight
 function UI.Window(opts)
 	local color = opts.Color
 	local w = { IsOpen = false, OnOpen = nil }
+	w.Color = color
+	w.Dark = UI.darken(color, 0.5)
+	w.Card = UI.darken(color, 0.78)
+	w.CardLight = color
 
 	local root = UI.new("Frame", {
 		Name = opts.Title .. "Window", BackgroundTransparency = 1, Size = UDim2.fromOffset(opts.Size.X, opts.Size.Y),
@@ -339,40 +394,56 @@ function UI.Window(opts)
 	})
 	local scale = UI.new("UIScale", { Parent = root })
 
-	local shadow = UI.new("Frame", { BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.55, Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(0, 9), Parent = root })
-	UI.corner(shadow, UDim.new(0, 22))
+	-- plný stín pod oknem
+	local shadow = UI.new("Frame", { BackgroundColor3 = UI.Colors.Ink, Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(0, 10), Parent = root })
+	UI.corner(shadow, UDim.new(0, 24))
 
-	local body = UI.new("Frame", { Name = "Body", BackgroundColor3 = UI.darken(color, 0.75), Size = UDim2.fromScale(1, 1), Parent = root })
-	UI.corner(body, UDim.new(0, 22))
-	UI.stroke(body, 5, UI.Colors.Ink, true)
-	UI.new("UIGradient", { Rotation = 90, Color = ColorSequence.new(UI.lighten(color, 0.15), UI.darken(color, 0.55)), Parent = body })
-	local inner = UI.new("Frame", { Name = "Inner", BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.9, Size = UDim2.new(1, -16, 1, -16), Position = UDim2.fromOffset(8, 8), Parent = body })
-	UI.corner(inner, UDim.new(0, 16))
-	UI.stroke(inner, 2, Color3.new(1, 1, 1), true).Transparency = 0.6
-	UI.pattern(inner, 0.9)
+	-- rám okna v barvě okna
+	local body = UI.new("Frame", { Name = "Body", Size = UDim2.fromScale(1, 1), Parent = root })
+	UI.corner(body, UDim.new(0, 24))
+	UI.stroke(body, 6, UI.Colors.Ink, true)
+	UI.fill(body, color)
+	UI.gloss(body)
 
-	-- Stuha s nadpisem
+	-- podklad obsahu: plný tmavší odstín + jemné tmavé proužky
+	local well = UI.new("Frame", { Name = "Well", BackgroundColor3 = w.Dark, Size = UDim2.new(1, -20, 1, -50), Position = UDim2.fromOffset(10, 40), Parent = body })
+	UI.corner(well, UDim.new(0, 18))
+	UI.stroke(well, 3.5, UI.Colors.Ink, true)
+	well:SetAttribute("FillColor", w.Dark)
+	UI.pattern(well, w.Dark)
+	local wellShade = UI.new("UIGradient", { Rotation = 90, Color = ColorSequence.new(UI.darken(Color3.new(1, 1, 1), 0.82), Color3.new(1, 1, 1)), Parent = well })
+	wellShade.Name = "Shade"
+
+	-- Stuha s nadpisem (s ocásky)
+	local ribbonWidth = math.max(230, #opts.Title * 26 + 96)
+	for side = -1, 1, 2 do
+		local tail = UI.new("Frame", {
+			BackgroundColor3 = UI.darken(color, 0.6), Size = UDim2.fromOffset(46, 44), Position = UDim2.new(0.5, side * (ribbonWidth / 2 + 4), 0, -14),
+			AnchorPoint = Vector2.new(0.5, 0), Rotation = side * 8, ZIndex = 11, Parent = root,
+		})
+		UI.corner(tail, UDim.new(0, 10))
+		UI.stroke(tail, 4, UI.Colors.Ink, true)
+	end
 	local ribbon = UI.new("Frame", {
-		Name = "Ribbon", BackgroundColor3 = color, Size = UDim2.new(0, math.max(220, #opts.Title * 26 + 90), 0, 58),
-		Position = UDim2.new(0.5, 0, 0, -26), AnchorPoint = Vector2.new(0.5, 0), ZIndex = 12, Parent = root,
+		Name = "Ribbon", Size = UDim2.new(0, ribbonWidth, 0, 60),
+		Position = UDim2.new(0.5, 0, 0, -28), AnchorPoint = Vector2.new(0.5, 0), ZIndex = 12, Parent = root,
 	})
-	UI.corner(ribbon, UDim.new(0, 16))
-	UI.stroke(ribbon, 4, UI.Colors.Ink, true)
-	UI.shine(ribbon)
-	local rg = UI.new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.75, Size = UDim2.new(1, -12, 0.4, 0), Position = UDim2.fromOffset(6, 5), ZIndex = 12, Parent = ribbon })
-	UI.corner(rg, UDim.new(0, 12))
-	UI.Text({ Text = string.upper(opts.Title), Size = UDim2.new(1, -70, 0.72, 0), Position = UDim2.new(0.5, 18, 0.5, 0), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 13, Stroke = 3.5, Parent = ribbon })
+	UI.corner(ribbon, UDim.new(0, 18))
+	UI.stroke(ribbon, 5, UI.Colors.Ink, true)
+	UI.fill(ribbon, UI.lighten(color, 0.12))
+	UI.gloss(ribbon, 12)
+	UI.Text({ Text = string.upper(opts.Title), Size = UDim2.new(1, -74, 0.7, 0), Position = UDim2.new(0.5, 18, 0.52, 0), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 13, Stroke = 4, Parent = ribbon })
 
 	-- Velká ikona přesahující roh
 	local badge = UI.new("TextLabel", {
-		BackgroundTransparency = 1, Text = opts.Emoji, TextScaled = true, Font = UI.Font, Size = UDim2.fromOffset(84, 84),
-		Position = UDim2.new(0, -30, 0, -46), Rotation = -14, ZIndex = 14, Parent = root,
+		BackgroundTransparency = 1, Text = opts.Emoji, TextScaled = true, Font = UI.Font, Size = UDim2.fromOffset(86, 86),
+		Position = UDim2.new(0, -30, 0, -48), Rotation = -14, ZIndex = 14, Parent = root,
 	})
 
 	-- Zavírací X
 	UI.Button({
-		Name = "Close", Text = "X", Color = UI.Colors.Red, Size = UDim2.fromOffset(52, 52), Position = UDim2.new(1, -30, 0, -22), Parent = root,
-		Corner = UDim.new(0, 14), MaxText = 34,
+		Name = "Close", Text = "X", Color = UI.Colors.Red, Size = UDim2.fromOffset(54, 54), Position = UDim2.new(1, -30, 0, -24), Parent = root,
+		Corner = UDim.new(0, 16), MaxText = 34,
 		OnClick = function() w:Close() end,
 	}).Holder.ZIndex = 14
 
@@ -395,7 +466,7 @@ function UI.Window(opts)
 		UI.tween(root, 0.38, { Rotation = 0 }, Enum.EasingStyle.Back)
 		badge.Rotation = -40
 		UI.tween(badge, 0.6, { Rotation = -14 }, Enum.EasingStyle.Elastic)
-		setBlur(14)
+		setBlur(10)
 		UI.PlaySound("Click")
 		if w.OnOpen then w.OnOpen() end
 	end
@@ -430,7 +501,7 @@ end
 function UI.Scroll(props)
 	local s = UI.new("ScrollingFrame", {
 		Name = props.Name or "Scroll", BackgroundTransparency = 1, BorderSizePixel = 0, Size = props.Size or UDim2.fromScale(1, 1), Position = props.Position or UDim2.new(),
-		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 8, ScrollBarImageColor3 = UI.Colors.Ink,
+		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 9, ScrollBarImageColor3 = UI.Colors.Gold,
 		ScrollingDirection = Enum.ScrollingDirection.Y, ZIndex = 11, Parent = props.Parent,
 	})
 	UI.new("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 10), PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 14), Parent = s })
