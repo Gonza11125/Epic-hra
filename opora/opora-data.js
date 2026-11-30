@@ -130,5 +130,73 @@
     ];
   }
 
-  return { RECIPIENTS, CRISIS, TOPICS, HOLIDAYS, professionals, RETENTION_DAYS: 180, WORKERS: ['Mgr. Eva Ukázková', 'Mgr. Petr Zástupný', 'Bc. Jana Vzorová', 'Externí partner – službu konající'] };
+  // Cvičení samopomoci – PRACOVNÍ NÁVRHY. Před zveřejněním je napíší nebo upraví a schválí
+  // psychologové a další odborníci. Bez autora, odborné kontroly a platné revize se studentům nezobrazí.
+  const DRAFT = { ages: [12, 19], author: null, reviewer: null, status: 'draft', approvedAt: null, nextReview: null };
+  const EXERCISES = [
+    Object.assign({}, DRAFT, {
+      id: 'dech', title: 'Zklidňující dech', minutes: '2–3',
+      when: 'Když jsi nervózní, máš strach nebo tě čeká zkouška',
+      intro: 'Pomalý výdech pomáhá tělu zpomalit. Cvičení můžeš dělat kdekoli a nikdo nic nepozná.',
+      steps: [
+        'Sedni si nebo se postav pohodlně a nech ramena volně klesnout.',
+        'Nadechni se nosem a pomalu počítej do 4.',
+        'Vydechuj pusou ještě pomaleji a počítej do 6.',
+        'Opakuj 5–10krát. Když se ti zatočí hlava, dýchej zase normálně.',
+        'Všimni si, jestli se něco změnilo. I malá změna se počítá.',
+      ],
+    }),
+    Object.assign({}, DRAFT, {
+      id: 'uzemneni', title: 'Uzemnění 5-4-3-2-1', minutes: '3–5',
+      when: 'Když tě něco zahltí nebo máš pocit paniky',
+      intro: 'Pozornost se přes smysly vrátí sem a teď.',
+      steps: [
+        'Najdi 5 věcí, které vidíš.',
+        'Všimni si 4 věcí, kterých se můžeš dotknout.',
+        'Poslouchej a najdi 3 zvuky.',
+        'Zkus rozpoznat 2 vůně, nebo si vzpomeň na dvě, které máš rád/a.',
+        'Uvědom si 1 chuť, nebo se napij vody.',
+        'Pomalu se nadechni a vydechni.',
+      ],
+    }),
+    Object.assign({}, DRAFT, {
+      id: 'starosti', title: 'Rozepsat starosti', minutes: '10',
+      when: 'Když se ti v hlavě pořád točí stejné myšlenky',
+      intro: 'Když starosti dostaneš na papír, bývají menší a líp se s nimi pracuje.',
+      steps: [
+        'Vezmi papír a 5 minut piš všechno, co tě trápí. Nemusí to dávat smysl.',
+        'Rozděl to na dvě skupiny: co můžeš ovlivnit a co ne.',
+        'U věcí, které ovlivnit můžeš, vyber jednu a napiš jeden malý krok, který zvládneš do zítřka.',
+        'U věcí, které ovlivnit nemůžeš, napiš, kdo by ti s nimi mohl pomoct.',
+        'Papír si nech, nebo ho roztrhej – jak je ti lépe.',
+      ],
+    }),
+    Object.assign({}, DRAFT, {
+      id: 'plan', title: 'Můj plán na těžké chvíle', minutes: '15', safety: true,
+      when: 'Když chceš být připravený/á na chvíli, kdy ti bude nejhůř',
+      intro: 'Plán si vyplň, když je ti relativně dobře. V těžké chvíli ho pak jen vytáhneš. Nic se neukládá – vytiskni si ho nebo opiš.',
+      fields: [
+        'Podle čeho poznám, že přichází těžká chvíle',
+        'Co mi pomáhá, když to zvládám sám/sama (činnosti, místa, hudba)',
+        'Lidé, kterým můžu napsat nebo zavolat',
+        'Dospělý nebo odborník, na kterého se obrátím',
+        'Jak si udělám okolí bezpečnější',
+      ],
+      fixed: 'Když jde o život: záchranná služba 155, tísňová linka 112, Linka bezpečí 116 111 (zdarma, nonstop).',
+    }),
+    Object.assign({}, DRAFT, {
+      id: 'priprava', title: 'Příprava na první rozhovor', minutes: '10',
+      when: 'Než napíšeš do schránky nebo půjdeš za psychologem',
+      intro: 'Nemusíš mít všechno vymyšlené. Pár poznámek ale pomůže začít. Nic se neukládá.',
+      fields: [
+        'Co se děje (pár vět stačí)',
+        'Jak dlouho to trvá',
+        'Co jsem už zkusil/a',
+        'Co bych od rozhovoru chtěl/a',
+        'Na co se chci zeptat',
+      ],
+    }),
+  ];
+
+  return { RECIPIENTS, CRISIS, TOPICS, HOLIDAYS, EXERCISES, professionals, RETENTION_DAYS: 180, WORKERS: ['Mgr. Eva Ukázková', 'Mgr. Petr Zástupný', 'Bc. Jana Vzorová', 'Externí partner – službu konající'] };
 });

@@ -208,6 +208,23 @@ test('krizový postup: záznam kroků, priorita, nic automatického', () => {
   passed += 8;
 });
 
+test('samopomoc: bez odborného schválení se cvičení nezobrazí', () => {
+  const now = at('2026-12-01T10:00');
+  for (const ex of D.EXERCISES) {
+    const st = C.exerciseStatus(ex, now);
+    assert.equal(st.publishable, false, ex.id);
+    assert.ok(st.missing.includes('odborná kontrola'));
+    assert.ok(ex.title && ex.when && ex.intro && (ex.steps || ex.fields), ex.id);
+    passed += 3;
+  }
+  const ok = { ages: [15, 19], author: 'PhDr. X', reviewer: 'Mgr. Y', status: 'approved', nextReview: '2027-11-30' };
+  assert.equal(C.exerciseStatus(ok, now).publishable, true);
+  assert.deepEqual(C.exerciseStatus(Object.assign({}, ok, { nextReview: '2026-11-01' }), now).missing, ['platná revize']);
+  assert.deepEqual(C.exerciseStatus(Object.assign({}, ok, { status: 'draft' }), now).missing, ['schválení garantem']);
+  assert.ok(D.EXERCISES.find((e) => e.id === 'plan').safety, 'plán na těžké chvíle odkazuje na okamžitou pomoc');
+  passed += 4;
+});
+
 test('každý stav předání má definované přechody', () => {
   for (const s of Object.keys(C.REFERRAL_STATUS)) { assert.ok(Array.isArray(C.REFERRAL_TRANSITIONS[s]), s); passed++; }
 });

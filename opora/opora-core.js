@@ -404,6 +404,18 @@
   }
 
   // Hrubé upozornění, že text může studenta identifikovat. Nejde o anonymizaci.
+  // Cvičení samopomoci se studentům zobrazí, jen když má autora, odbornou kontrolu,
+  // věkovou skupinu, schválení garantem a platný termín revize.
+  function exerciseStatus(ex, now) {
+    const missing = [];
+    if (!ex.author) missing.push('autor');
+    if (!ex.reviewer) missing.push('odborná kontrola');
+    if (!ex.ages) missing.push('věková skupina');
+    if (ex.status !== 'approved') missing.push('schválení garantem');
+    if (!ex.nextReview || new Date(ex.nextReview) < now) missing.push('platná revize');
+    return { publishable: missing.length === 0, missing };
+  }
+
   function identifyingHints(text) {
     const hints = [];
     if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(text)) hints.push('e-mailovou adresu');
@@ -419,7 +431,7 @@
     dateKey, isWorkingDay, responseDeadline, isWithinHours, nextOpening, availability,
     capacityStatus, searchProfessionals,
     createConversation, addMessage, closeConversation, offerReferral, updateReferral, logAccess,
-    CRISIS_TYPES, setPriority, recordCrisisStep,
+    CRISIS_TYPES, setPriority, recordCrisisStep, exerciseStatus,
     responseMetrics, purgeExpired, identifyingHints,
   };
 });

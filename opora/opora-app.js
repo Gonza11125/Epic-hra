@@ -91,6 +91,7 @@
     h('div', { class: 'row' },
       h('a', { class: 'btn primary', href: '#/vyber' }, 'Napsat zprávu'),
       h('a', { class: 'btn', href: '#/navrat' }, 'Vrátit se ke konverzaci'),
+      h('a', { class: 'btn', href: '#/samopomoc' }, 'Samopomoc'),
       h('a', { class: 'btn', href: '#/odbornici' }, 'Najít odborníka')),
     h('h2', null, 'Jak to funguje'),
     h('ol', { class: 'steps' },
@@ -103,6 +104,7 @@
     h('div', { class: 'grid' },
       h('div', { class: 'card' }, h('h3', null, 'Web běží vždy, lidé ne'), P('Zprávu můžeš poslat kdykoli. Odpovídá se ale v pracovní době, kterou u každé schránky uvidíš. Automatické potvrzení není odpověď člověka.')),
       h('div', { class: 'card' }, h('h3', null, 'Bez jména neznamená neviditelný'), P('Nepotřebujeme tvé jméno, ale z toho, co napíšeš, tě někdo může poznat. Piš jen to, co chceš.')),
+      h('div', { class: 'card' }, h('h3', null, 'Samopomoc'), P('Krátká cvičení od psychologů, která můžeš použít hned a sám – bez psaní a bez přihlášení. ', h('a', { href: '#/samopomoc' }, 'Otevřít cvičení'))),
       h('div', { class: 'card' }, h('h3', null, 'Nezávislá cesta'), P('Pokud nechceš řešit věc se školou nebo se týká někoho ze zaměstnanců či vedení, napiš nezávislému partnerovi mimo školu.'))),
     note('', 'Studenti z týmu OPORY ani Studentský parlament zprávy nečtou. Pomáhají s návrhem služby a hlídají, aby plnila svůj účel.'),
   ];
@@ -311,6 +313,51 @@
         h('button', { onclick: () => { C.updateReferral(conv, ref.id, 'declined', { now: now(), by: 'student' }); save(); render(); } }, 'Teď ne')),
       !done ? P({ class: 'small muted' }, 'Odmítnutí nemá vliv na to, jestli ti pracovník bude dál odpovídat.') : null);
   }
+
+  // ---------- Samopomoc ----------
+  function exerciseBadge(ex) {
+    const st = C.exerciseStatus(ex, now());
+    return st.publishable ? badge('Odborně schváleno', 'ok') : badge('Návrh – čeká na odbornou kontrolu', 'warn');
+  }
+  const draftNote = () => note('warn', 'Ukázka: texty cvičení jsou pracovní návrhy. Před spuštěním je napíší nebo upraví a schválí psychologové. Ve skutečné službě se studentům zobrazí jen odborně schválená cvičení s platnou revizí.');
+
+  routes['samopomoc'] = () => [
+    h('h1', null, 'Samopomoc'),
+    h('p', { class: 'lead' }, 'Krátká cvičení na chvíle, kdy je toho moc. Můžeš je použít kdykoli a sám. Nic se neukládá a nikdo nevidí, co děláš.'),
+    draftNote(),
+    h('div', { class: 'grid' }, D.EXERCISES.map((ex) => h('a', { class: 'btn choice card', href: '#/cviceni/' + ex.id },
+      h('h3', null, ex.title), h('div', { class: 'small muted' }, ex.when), badge(ex.minutes + ' min', 'info'), exerciseBadge(ex)))),
+    note('', 'Cvičení nenahrazují pomoc člověka. Když nepomáhají nebo je toho na tebe moc, ', h('a', { href: '#/vyber' }, 'napiš do schránky'), '. Jsi-li v ohrožení teď, ', h('a', { href: '#/hned' }, 'využij okamžitou pomoc'), '.'),
+  ];
+
+  routes['cviceni'] = (id) => {
+    const ex = D.EXERCISES.find((e) => e.id === id);
+    if (!ex) return notFound();
+    const st = C.exerciseStatus(ex, now());
+    return [
+      h('p', { class: 'noprint' }, h('a', { href: '#/samopomoc' }, '← Všechna cvičení')),
+      h('h1', null, ex.title),
+      h('div', { class: 'noprint' }, badge(ex.minutes + ' min', 'info'), exerciseBadge(ex)),
+      ex.safety ? note('danger', 'Pokud jsi v ohrožení teď, nevyplňuj plán – zavolej 155 nebo 112, případně Linku bezpečí 116 111.') : null,
+      h('p', { class: 'lead' }, ex.intro),
+      P({ class: 'muted' }, 'Kdy pomáhá: ', ex.when),
+      ex.steps ? h('ol', { class: 'steps' }, ex.steps.map((s) => h('li', null, s))) : null,
+      ex.fields ? h('div', { class: 'card' }, ex.fields.map((f, i) => [h('label', { for: 'f' + i }, f), h('textarea', { id: 'f' + i, style: 'min-height:70px', autocomplete: 'off' })]),
+        ex.fixed ? P({ style: 'margin-top:14px' }, h('strong', null, ex.fixed)) : null,
+        h('div', { class: 'row noprint' }, h('button', { onclick: () => window.print() }, 'Vytisknout'), h('span', { class: 'small muted' }, 'Nic se neukládá. Po zavření stránky text zmizí.'))) : null,
+      h('div', { class: 'card noprint' }, h('h3', null, 'Nepomáhá to?'),
+        P('To je v pořádku – cvičení nepomůže vždy a každému. Můžeš napsat člověku.'),
+        h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/vyber' }, 'Napsat do schránky'), h('a', { class: 'btn', href: '#/hned' }, 'Potřebuji pomoc hned'))),
+      h('details', { class: 'card noprint' }, h('summary', null, 'O tomto cvičení'),
+        kv([
+          ['Pro věk', `${ex.ages[0]}–${ex.ages[1]} let`],
+          ['Autor', ex.author || 'doplní odborník'],
+          ['Odborná kontrola', ex.reviewer || 'zatím neproběhla'],
+          ['Příští revize', ex.nextReview ? fmtDate(ex.nextReview) : 'určí se při schválení'],
+        ]),
+        st.publishable ? null : P({ class: 'small muted' }, 'Před zveřejněním chybí: ' + st.missing.join(', ') + '.')),
+    ];
+  };
 
   // ---------- Odborníci ----------
   const profFilter = { age: '', topic: '', region: 'any', remoteOk: false, freeOnly: false };
