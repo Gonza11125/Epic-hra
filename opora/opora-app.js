@@ -114,6 +114,7 @@
     h('h2', null, 'Co je dobré vědět'),
     h('ul', null,
       h('li', null, 'Bez znalosti tvé identity nebo polohy tě nikdo nemůže najít. Pokud jsi v nebezpečí, řekni záchranářům, kde jsi.'),
+      h('li', null, 'Když v konverzaci napíšeš, kde jsi, a jde o život, pracovník zavolá pomoc sám. Zprávy ale čte jen v pracovní době – proto nečekej a volej.'),
       h('li', null, 'Linka bezpečí je pro děti a studenty, je zdarma a nemusíš říkat jméno.'),
       h('li', null, 'Nemůžeš telefonovat? Některé služby nabízejí chat nebo zprávy – jejich aktuální dostupnost ověř na jejich webu. Noční pomoc bez telefonu zatím OPORA vyřešenou nemá.'),
       h('li', null, 'Můžeš také oslovit dospělého, kterému věříš – kamaráda rodiny, trenéra, učitele.')),
@@ -159,7 +160,7 @@
           h('li', null, 'Nemusíš uvádět jméno, e-mail ani se přihlašovat. ', r.seesIdentity),
           h('li', null, 'Zprávu může číst jen příjemce a jeho zástup. Každé otevření konverzace se zaznamenává.'),
           h('li', null, 'Nic nepředáme dál bez tvého souhlasu – vždy uvidíš komu, co a proč.'),
-          h('li', null, 'Výjimka: při závažném ohrožení života nebo zdraví postupuje pracovník podle předem schváleného postupu. Rodiče se automaticky neinformují.'),
+          h('li', null, 'Co napíšeš, zůstává mezi námi. Výjimkou je ohrožení života nebo vážný trestný čin. Tehdy musíme jednat, ale vždy ti nejdřív řekneme, co uděláme. Rodiče se automaticky neinformují.'),
           h('li', null, 'Obsah se nepoužívá k reklamě ani k trénování umělé inteligence.')),
         h('a', { href: '#/pravidla' }, 'Celá pravidla')),
       h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/napsat/' + r.id }, 'Rozumím, chci napsat')),
@@ -195,8 +196,13 @@
       h('label', { for: 'topic' }, 'O co jde? (nepovinné)'), topic,
       h('label', { for: 'msg' }, 'Tvoje zpráva'), ta, count, hint,
       P({ class: 'small muted' }, 'Píšeš: ', h('strong', null, r.name), '. Jméno ani kontakt nejsou potřeba.'),
+      h('div', { class: 'note danger', role: 'region', 'aria-label': 'Okamžitá pomoc' },
+        h('strong', null, 'Jsi v ohrožení života právě teď?'),
+        P('Nečekej na odpověď. Zprávy tady čteme jen v pracovní době. Zavolej 155 nebo 112, případně Linku bezpečí 116 111.'),
+        h('div', { class: 'row' }, h('a', { class: 'btn', href: '#/hned' }, 'Potřebuji pomoc hned'))),
+      note('', h('strong', null, 'Důvěrnost: '), 'Co napíšeš, zůstává mezi námi. Výjimkou je ohrožení života nebo vážný trestný čin. Tehdy musíme jednat, ale vždy ti nejdřív řekneme, co uděláme.'),
       h('div', { class: 'row' }, btn, h('a', { class: 'btn', href: '#/prijemce/' + r.id }, 'Zpět')));
-    return [h('h1', null, 'Napsat zprávu'), note('danger', 'Pokud jsi teď v ohrožení, nečekej na odpověď – ', h('a', { href: '#/hned' }, 'využij okamžitou pomoc'), '.'), form];
+    return [h('h1', null, 'Napsat zprávu'), form];
   };
 
   routes['kod'] = () => {
@@ -377,6 +383,12 @@
       'Při závažném ohrožení života nebo zdraví rozhoduje kompetentní pracovník podle předem odborně a právně schváleného postupu.',
       'Rodiče se automaticky neinformují – problém může vznikat právě doma.',
       'Samotné předání telefonního čísla neoznačujeme jako domluvenou péči.']),
+    section('Když jde o život nebo vážný trestný čin', [
+      'Co napíšeš, zůstává mezi námi. Výjimkou je ohrožení života nebo vážný trestný čin. Tehdy musíme jednat, ale vždy ti nejdřív řekneme, co uděláme.',
+      'Při ohrožení života: když víme, kde jsi nebo kdo jsi, zavoláme záchranku (155) nebo tísňovou linku (112).',
+      'Když ti někdo vážně ubližuje (týrání, sexuální zneužití, násilí doma), musíme to podle zákona řešit s OSPOD nebo policií. Pomůžeme ti s tím a řekneme ti předem, co se stane.',
+      'Když někdo plánuje ublížit jiným, voláme policii.',
+      'Zprávy nikdo automaticky neprohledává. Čte je jen pověřený člověk, a to v pracovní době.']),
     section('Dostupnost', [
       'Zprávu můžeš poslat kdykoli. Odpovídá se ve zveřejněné pracovní době.',
       'Cíl pro první lidskou odpověď: nejpozději do 2 pracovních dnů. Každá škola ho musí před zapojením potvrdit a zajistit.',
@@ -394,7 +406,7 @@
     if (!session.mailbox) return workerLogin();
     if (convId) return workerConversation(convId);
     const r = recipient(session.mailbox);
-    const mine = convs().filter((c) => c.recipientId === r.id).sort((a, b) => (a.status === 'closed') - (b.status === 'closed') || new Date(a.deadline) - new Date(b.deadline));
+    const mine = convs().filter((c) => c.recipientId === r.id).sort((a, b) => (a.status === 'closed') - (b.status === 'closed') || (!!b.priority - !!a.priority) || new Date(a.deadline) - new Date(b.deadline));
     const m = C.responseMetrics(mine, now());
     return [
       h('h1', null, 'Schránka: ' + r.name),
@@ -406,7 +418,7 @@
           h('thead', null, h('tr', null, h('th', null, 'Přijato'), h('th', null, 'Téma'), h('th', null, 'Stav'), h('th', null, 'Termín 1. odpovědi'), h('th', null, ''))),
           h('tbody', null, mine.map((c) => {
             const late = !c.firstHumanResponseAt && now() > new Date(c.deadline);
-            return h('tr', null, h('td', null, fmtDT(c.createdAt)), h('td', null, c.topic), h('td', null, C.STATUS[c.status]),
+            return h('tr', null, h('td', null, fmtDT(c.createdAt)), h('td', null, c.priority && c.status !== 'closed' ? badge('Prioritní', 'bad') : null, c.topic), h('td', null, C.STATUS[c.status]),
               h('td', null, c.firstHumanResponseAt ? 'splněno' : late ? badge('po termínu ' + fmtDate(c.deadline), 'bad') : fmtDate(c.deadline)),
               h('td', null, h('a', { href: '#/pracovnik/' + c.id }, 'Otevřít')));
           })))),
@@ -442,6 +454,8 @@
     return [
       h('p', null, h('a', { href: '#/pracovnik' }, '← Zpět do schránky')),
       h('h1', null, 'Konverzace · ' + conv.topic),
+      h('div', { class: 'row' }, conv.priority ? badge('Prioritní', 'bad') : null,
+        h('button', { onclick: () => { C.setPriority(conv, !conv.priority, session.worker, now()); save(); render(); } }, conv.priority ? 'Zrušit prioritu' : 'Označit jako prioritní')),
       h('div', null, badge(C.STATUS[conv.status], 'info'), conv.firstHumanResponseAt ? badge('1. odpověď ' + fmtDT(conv.firstHumanResponseAt), 'ok') : badge('Termín 1. odpovědi ' + fmtDate(conv.deadline), now() > new Date(conv.deadline) ? 'bad' : 'warn')),
       thread(conv, 'worker'),
       closed ? null : h('form', { onsubmit: (e) => { e.preventDefault(); try { C.addMessage(conv, { from: 'worker', text: reply.value, now: now(), author: session.worker }); save(); render(); } catch (err) { toast(err.message); } } },
@@ -462,18 +476,34 @@
         h('label', { for: 'lvl' }, 'Úroveň'), lvl, h('label', { for: 'tgt' }, 'Služba'), tgt,
         h('label', { for: 'shared' }, 'Co se předá'), shared, h('label', { for: 'reason' }, 'Proč'), reason,
         h('div', { class: 'row' }, h('button', { type: 'submit' }, 'Nabídnout studentovi'))),
-      h('details', { class: 'card' }, h('summary', null, 'Závažné ohrožení – postup'),
-        note('danger', 'Postup při závažném ohrožení musí být předem odborně a právně schválen. Prototyp ho nenahrazuje a nic automaticky neodesílá – pouze zaznamená, že byl zahájen.'),
-        h('ol', null,
-          h('li', null, 'Posuďte naléhavost podle schváleného postupu; konzultujte s odborným garantem / zástupem.'),
-          h('li', null, 'Odpovězte studentovi s jasnou výzvou k okamžité pomoci (112, 155, Linka bezpečí 116 111) a nabídněte, ať sdělí místo nebo kontakt.'),
-          h('li', null, 'Rodiče neinformujte automaticky – rozhodněte podle postupu a zájmu studenta.'),
-          h('li', null, 'Zaznamenejte kroky a důvody.')),
-        h('button', { class: 'danger', onclick: () => { C.logAccess(conv, session.worker, 'zahájen postup při závažném ohrožení', now()); save(); render(); toast('Zaznamenáno do záznamu přístupů.'); } }, 'Zaznamenat zahájení postupu')),
+      crisisPanel(conv),
       h('details', { class: 'card' }, h('summary', null, `Záznam přístupů (${conv.audit.length})`),
         h('ul', { class: 'small' }, conv.audit.map((a) => h('li', null, `${fmtDT(a.at)} · ${a.actor} · ${a.action}`)))),
       closed ? null : h('div', { class: 'row' }, h('button', { onclick: () => { C.closeConversation(conv, now(), session.worker); save(); render(); } }, 'Uzavřít konverzaci')),
     ];
+  }
+
+  // Krizový postup pro pracovníka: vodítko podle typu situace a záznam provedených kroků.
+  function crisisPanel(conv) {
+    const type = session.crisisType && C.CRISIS_TYPES[session.crisisType] ? session.crisisType : 'suicide';
+    const t = C.CRISIS_TYPES[type];
+    const done = (conv.crisis || []).filter((x) => x.type === type);
+    const sel = h('select', { id: 'crisis-type', onchange: (e) => { session.crisisType = e.target.value; render(); } },
+      Object.entries(C.CRISIS_TYPES).map(([k, v]) => h('option', { value: k, selected: k === type }, v.label)));
+    return h('details', { class: 'card', open: (conv.crisis || []).length > 0 || !!session.crisisType },
+      h('summary', null, 'Krizový postup' + ((conv.crisis || []).length ? ` (${conv.crisis.length} kroků zaznamenáno)` : '')),
+      note('danger', 'Návrh postupu k odbornému a právnímu schválení. Prototyp nic automaticky neodesílá ani nikoho nekontaktuje – jen zaznamená, co jste udělali. Akutní ohrožení: jednejte hned, záznam doplňte potom.'),
+      h('label', { for: 'crisis-type' }, 'Typ situace'), sel,
+      h('h3', { style: 'margin-top:14px' }, 'Co udělat'),
+      h('ol', null, t.guide.map((g) => h('li', null, g))),
+      h('h3', null, 'Zaznamenat provedené kroky'),
+      h('div', null, t.steps.map((step) => {
+        const rec = done.find((x) => x.step === step);
+        return h('div', { class: 'row', style: 'margin:6px 0' },
+          rec ? badge('✓ ' + fmtDT(rec.at) + ' · ' + rec.by, 'ok') : h('button', { onclick: () => { C.recordCrisisStep(conv, type, step, session.worker, now()); save(); render(); } }, 'Zaznamenat'),
+          h('span', null, step));
+      })),
+      P({ class: 'small muted' }, 'Vždy: konzultace s garantem nebo zástupem, krátký rozbor se supervizorem do 5 dnů a supervize pro vás.'));
   }
 
   // ---------- Nastavení ukázky ----------

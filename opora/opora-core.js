@@ -296,6 +296,85 @@
     conv.audit.push({ actor: actor || 'neznámý', action, at: now.toISOString() });
   }
 
+  // ---------- Krizový postup (návrh k odbornému a právnímu schválení) ----------
+  // Systém nic neodesílá automaticky a zprávy nevyhodnocuje. Pracovník jen zaznamenává,
+  // které kroky schváleného postupu provedl.
+  const CRISIS_TYPES = {
+    suicide: {
+      label: 'Sebevražedné myšlenky nebo pokus',
+      guide: [
+        'Odpovězte jako první a zeptejte se přímo na bezpečí: „Jsi teď v bezpečí? Myslíš na to, že by sis ublížil(a)? Máš plán?“',
+        'Akutní ohrožení: vyzvěte k okamžitému volání 155 nebo k oslovení blízkého člověka a poproste o místo nebo jméno. Když je znáte, volejte 155 / 112 sami.',
+        'Bez akutního ohrožení: společný plán bezpečí, nabídka setkání nebo odborníka, domluva dalšího kontaktu a častější sledování.',
+        'Proběhlý pokus: podpora, doporučení k lékaři a návazná péče.',
+        'Rodiče u identifikovaného nezletilého obvykle informuje škola; pokud ohrožení přichází z rodiny, informujte OSPOD.',
+      ],
+      steps: [
+        'Prioritní odpověď a přímý dotaz na bezpečí',
+        'Výzva k okamžité pomoci a prosba o místo nebo jméno',
+        'Místo nebo jméno známo – volána 155 / 112',
+        'Plán bezpečí a domluva dalšího kontaktu',
+        'Konzultace s garantem nebo zástupem',
+        'Informování rodičů nebo OSPOD podle postupu',
+      ],
+    },
+    victim: {
+      label: 'Student je obětí vážného trestného činu',
+      guide: [
+        'Oceňte odvahu a řekněte, že za to student nemůže.',
+        'Poctivě vysvětlete, že u takových činů musíte jednat, a co se stane dál.',
+        'Nabídněte doprovod: policie, OSPOD, Linka bezpečí a pomoc s prvním krokem.',
+        'Identita známa: oznámení podle postupu. Neznámá: předejte, co víte, studenta skrytě nepátrejte, povzbuzujte ho, aby se ozval.',
+      ],
+      steps: [
+        'Oceněna odvaha a vysvětleno, co se stane dál',
+        'Nabídnut doprovod (policie, OSPOD, Linka bezpečí)',
+        'Oznámení OSPOD nebo policii podle postupu',
+        'Konzultace s garantem nebo zástupem',
+      ],
+    },
+    others: {
+      label: 'Ohrožení jiných (plán ublížit, hrozba útoku)',
+      guide: [
+        'Nejvyšší priorita: okamžitě volejte policii 158 se vším, co víte (u školní schránky znáte školu).',
+        'Současně uvědomte vedení školy.',
+      ],
+      steps: [
+        'Volána policie 158',
+        'Informováno vedení školy',
+        'Konzultace s garantem nebo zástupem',
+      ],
+    },
+    minor: {
+      label: 'Méně závažná věc (kyberšikana, krádež, výhrůžky)',
+      guide: [
+        'Oznamovací povinnost tu obvykle není. Pomozte a poraďte, jak věc nahlásit.',
+        'Se souhlasem studenta zapojte školní postup proti šikaně.',
+      ],
+      steps: [
+        'Poradeno, jak věc nahlásit',
+        'Se souhlasem studenta zapojen školní postup proti šikaně',
+      ],
+    },
+  };
+
+  function setPriority(conv, on, actor, now) {
+    conv.priority = !!on;
+    logAccess(conv, actor, on ? 'označeno jako prioritní' : 'zrušeno prioritní označení', now);
+    return conv;
+  }
+
+  function recordCrisisStep(conv, type, step, actor, now) {
+    const t = CRISIS_TYPES[type];
+    if (!t) throw new Error('Neznámý typ krizové situace');
+    if (!t.steps.includes(step)) throw new Error('Krok nepatří do tohoto postupu');
+    if (!conv.crisis) conv.crisis = [];
+    conv.crisis.push({ type, step, by: actor || 'neznámý', at: now.toISOString() });
+    if (!conv.priority) setPriority(conv, true, actor, now);
+    logAccess(conv, actor, `krizový postup – ${t.label}: ${step}`, now);
+    return conv;
+  }
+
   // Hodnocení dodržení cíle reakční doby (pro vyhodnocení pilotu).
   function responseMetrics(convs, now) {
     let met = 0, missed = 0, pending = 0, overdue = 0;
@@ -340,6 +419,7 @@
     dateKey, isWorkingDay, responseDeadline, isWithinHours, nextOpening, availability,
     capacityStatus, searchProfessionals,
     createConversation, addMessage, closeConversation, offerReferral, updateReferral, logAccess,
+    CRISIS_TYPES, setPriority, recordCrisisStep,
     responseMetrics, purgeExpired, identifyingHints,
   };
 });

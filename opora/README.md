@@ -23,6 +23,7 @@ Otevření: `opora/index.html` (lokálně i přes GitHub Pages, např. `https://
 | Dostupnost | Web vždy, člověk v pracovní době. Termín = konec 2. pracovního dne po přijetí (bez víkendů, svátků a prázdnin). Prázdniny pozastaví schránku a odkážou na nezávislou / okamžitou pomoc. Upozornění při překročení lhůty. |
 | Okamžitá pomoc | Stále viditelný pruh 112 / 155 / Linka bezpečí 116 111 a stránka s poctivými hranicemi (OPORA nikoho nenajde bez identity či polohy; noční pomoc bez telefonu není vyřešena). |
 | Soukromí | Upozornění, když zpráva možná obsahuje jméno, třídu, e-mail či telefon. Záznam přístupů pracovníků. Smazání konverzace studentem. Mazání uzavřených konverzací po lhůtě (návrh 180 dní). |
+| Krizové situace | Před odesláním výzva „Jsi v ohrožení života právě teď?“ s tlačítkem „Potřebuji pomoc hned“ a srozumitelná pravidla důvěrnosti (výjimky: ohrožení života, vážný trestný čin). Pracovník může zprávu označit jako prioritní (řadí se nahoru) a v panelu „Krizový postup“ vidí vodítko pro 4 typy situací (sebevražedné myšlenky nebo pokus, oběť vážného trestného činu, ohrožení jiných, méně závažné věci) a zaznamenává provedené kroky do záznamu přístupů. Nic se neodesílá automaticky a zprávy se automaticky nevyhodnocují. Postup je návrh k odbornému a právnímu schválení. |
 | Pracovník | Schránka s termíny a metrikami pro pilot (v termínu, po termínu, medián první odpovědi), odpověď, nabídka předání, evidence potvrzení služby, uzavření, kontrolní seznam pro závažné ohrožení (jen záznam, nic automatického). |
 
 Pro vyzkoušení lhůt a prázdnin lze v **Nastavení ukázky** posunout simulovaný čas a vložit ukázkovou konverzaci.
@@ -36,7 +37,7 @@ Pro vyzkoušení lhůt a prázdnin lze v **Nastavení ukázky** posunout simulov
 
 ## Ověření
 
-- `node opora/opora-core.test.js`: 19 testů, ~5 670 dílčích kontrol (tvar a rovnoměrnost kódů, normalizace a otisk, termíny přes víkendy/svátky/prázdniny po celý rok, dostupnost, stárnutí kapacity, filtry, stavy konverzace a předání, metriky, mazání, upozornění na identifikující údaje). Prošly v časových pásmech Europe/Prague i America/New_York.
+- `node opora/opora-core.test.js`: 20 testů, ~5 690 dílčích kontrol (tvar a rovnoměrnost kódů, normalizace a otisk, termíny přes víkendy/svátky/prázdniny po celý rok, dostupnost, stárnutí kapacity, filtry, stavy konverzace a předání, metriky, mazání, upozornění na identifikující údaje). Prošly v časových pásmech Europe/Prague i America/New_York.
 - Průchod v Chromiu (Playwright) na šířce 1100 px a 375 px (tmavý motiv): odeslání zprávy, kód, doplnění, odpověď pracovníka, nabídka předání, návrat kódem zadaným malými písmeny s mezerami, souhlas, vyhledání odborníků. Bez chyb v konzoli, bez vodorovného posunu stránky.
 - Neověřeno: Safari/iOS, čtečky obrazovky, skutečné nasazení na Pages.
 

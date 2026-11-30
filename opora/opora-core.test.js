@@ -187,6 +187,27 @@ test('předaný kontakt není potvrzená péče', () => {
   passed += 2;
 });
 
+test('krizový postup: záznam kroků, priorita, nic automatického', () => {
+  const now = at('2026-12-01T10:00');
+  const c = newConv(now);
+  const audit0 = c.audit.length;
+  assert.equal(c.priority, undefined);
+  assert.throws(() => C.recordCrisisStep(c, 'neexistuje', 'x', 'X', now), /Neznámý typ/);
+  assert.throws(() => C.recordCrisisStep(c, 'suicide', 'vymyšlený krok', 'X', now), /nepatří/);
+  C.recordCrisisStep(c, 'suicide', C.CRISIS_TYPES.suicide.steps[0], 'X', now);
+  assert.equal(c.priority, true);
+  assert.equal(c.crisis.length, 1);
+  assert.equal(c.audit.length, audit0 + 2); // priorita + krok
+  assert.equal(c.messages.length, 2, 'krizový záznam nic neposílá studentovi');
+  C.setPriority(c, false, 'X', now);
+  assert.equal(c.priority, false);
+  for (const [k, t] of Object.entries(C.CRISIS_TYPES)) {
+    assert.ok(t.label && t.guide.length && t.steps.length, k);
+    passed++;
+  }
+  passed += 8;
+});
+
 test('každý stav předání má definované přechody', () => {
   for (const s of Object.keys(C.REFERRAL_STATUS)) { assert.ok(Array.isArray(C.REFERRAL_TRANSITIONS[s]), s); passed++; }
 });
