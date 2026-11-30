@@ -2,6 +2,9 @@
 
 Infinite worlds. One life. Your choice.
 
+## OPORA – prototyp schránky důvěry (samostatný projekt)
+- Složka `opora/`: klikací návrh schránky důvěry pro studenty – anonymní zpráva, přístupový kód, obousměrná konverzace, nezávislá cesta mimo školu, předání pomoci se souhlasem, katalog odborníků s ověřovanou kapacitou, pracovní doba a lhůty, okamžitá pomoc. Pouze ukázka s fiktivními daty; nic se neodesílá. Podrobnosti v `opora/README.md`.
+
 ## NEXUS Model Studio 0.1.1 — LUMEN Panorama 78
 - Referenční varianta podle dodaného koncepčního listu: tři články, celková délka 78 m včetně dvou spár 0,36 m (délka jednotlivých těles 25,76 m), nominální šířka 3,6 m, výška 4,2 m, délka čela 6,8 m. Původní 24m předvolba zachována; 2–8 článků a delší čelo lze upravovat. Údaje o rychlosti a kapacitě na obrázku nejsou implementované parametry fyziky.
 - Přestavěný profil karoserie s plynule klesající střechou čela, zaoblenou špičkou, tmavým prosklením čela, bílými boky, zakřiveným světelným pásem, úzkými sloupky oken, světlomety, zapuštěnými střešními moduly, průběžnými měchy, čtyřmi sedadly v řadě ve širokém provedení a osvětlenou uličkou. Nový detail čela a předvolba Panorama 78. Geometrie není automatická rekonstrukce obrázku.
