@@ -1,6 +1,6 @@
 # OPORA – prototyp schránky důvěry
 
-Klikací návrhový prototyp systému studentské pomoci OPORA (Studentský parlament Plzeňského kraje).
+Klikací návrhový prototyp systému studentské pomoci OPORA (iniciativa členů Studentského parlamentu Plzeňského kraje, nejde o oficiální projekt parlamentu).
 Slouží k představení a připomínkování toho, **jak má schránka fungovat** – nejde o provozní službu.
 
 Otevření: `opora/index.html` (lokálně i přes GitHub Pages, např. `https://gonza11125.github.io/Epic-hra/opora/`).

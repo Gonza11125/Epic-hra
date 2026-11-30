@@ -104,7 +104,7 @@
       h('div', { class: 'card' }, h('h3', null, 'Web běží vždy, lidé ne'), P('Zprávu můžeš poslat kdykoli. Odpovídá se ale v pracovní době, kterou u každé schránky uvidíš. Automatické potvrzení není odpověď člověka.')),
       h('div', { class: 'card' }, h('h3', null, 'Bez jména neznamená neviditelný'), P('Nepotřebujeme tvé jméno, ale z toho, co napíšeš, tě někdo může poznat. Piš jen to, co chceš.')),
       h('div', { class: 'card' }, h('h3', null, 'Nezávislá cesta'), P('Pokud nechceš řešit věc se školou nebo se týká někoho ze zaměstnanců či vedení, napiš nezávislému partnerovi mimo školu.'))),
-    note('', 'Studentský parlament zprávy nečte. Pomáhá s návrhem služby a hlídá, aby plnila svůj účel.'),
+    note('', 'Studenti z týmu OPORY ani Studentský parlament zprávy nečtou. Pomáhají s návrhem služby a hlídají, aby plnila svůj účel.'),
   ];
 
   routes['hned'] = () => [
@@ -370,7 +370,7 @@
     section('Kdo čte zprávy', [
       'Ve škole předem určený pracovník (např. školní psycholog nebo metodik prevence) a jeho zástup.',
       'V nezávislé cestě tým externího odborného partnera. Škola tyto zprávy nevidí.',
-      'Studentský parlament zprávy nečte a neposkytuje krizové poradenství.',
+      'Studentský tým ani parlament zprávy nečtou a neposkytují krizové poradenství.',
       'Každé otevření konverzace se zaznamenává (kdo, kdy, co).']),
     section('Předání dál', [
       'Běžné předání jen s tvým souhlasem. Vždy uvidíš komu, co a proč.',
