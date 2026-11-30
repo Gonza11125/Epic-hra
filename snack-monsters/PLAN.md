@@ -319,7 +319,8 @@ snack-monsters/
     „tajný recept fúze“.
   * Natáčet přímo ve Studiu nebo ve hře, 1 klip denně první měsíc.
 * **Kódy** za odměny (`SNACKS`, `1KLIKES`) sdílet na Discordu, TikToku a v popisu.
-  Odměna za like a oblíbení hry (jen připomínka, Roblox odměnu přímo za like neověří).
+  Za like ani oblíbení hry přímo neodměňuj (Roblox to může brát jako porušení pravidel).
+  Stačí slušná připomínka.
 * **Roblox skupina:** odměna +10 % peněz za připojení do skupiny. Skupina = kanál
   pro oznámení updatů.
 * **Discord:** obchodování, recepty fúzí, hlášení chyb a giveaway.
