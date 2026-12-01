@@ -1,0 +1,3819 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="4">
+<Item class="ReplicatedStorage" referent="RBX00000004"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX00000003"><Properties><string name="Name">Shared</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[-- ============================================================
+--  MEGA COIN SIMULATOR – hlavní nastavení hry
+--  Všechno, co chceš ladit (ceny, šance, ID gamepassů), je tady.
+-- ============================================================
+
+local Config = {}
+
+Config.GameName = "MEGA COIN SIMULATOR"
+
+-- Klíč DataStore. Když ho změníš, všichni hráči začnou od nuly.
+Config.DataStoreKey = "MegaCoinSim_v1"
+
+-- ------------------------------------------------------------
+--  MONETIZACE
+--  1) Na create.roblox.com -> tvoje hra -> Monetization vytvoř
+--     Passes a Developer Products.
+--  2) Sem vlož jejich ID (číslo z URL). Dokud je ID 0, tlačítko
+--     v obchodě jen ukáže upozornění.
+-- ------------------------------------------------------------
+Config.GamePasses = {
+	{ Key = "DoubleCoins", Id = 0, Name = "2x Coins",      Emoji = "💰", Price = 149, Color = Color3.fromRGB(255, 196, 40),  Desc = "Every coin is worth double. Forever." },
+	{ Key = "VIP",         Id = 0, Name = "VIP",           Emoji = "👑", Price = 299, Color = Color3.fromRGB(255, 120, 40),  Desc = "x1.5 coins, +2 pet slots and VIP tag." },
+	{ Key = "Lucky",       Id = 0, Name = "Lucky Eggs",    Emoji = "🍀", Price = 199, Color = Color3.fromRGB(80, 220, 90),   Desc = "x2 chance for Rare pets and better." },
+	{ Key = "Magnet",      Id = 0, Name = "Super Magnet",  Emoji = "🧲", Price = 99,  Color = Color3.fromRGB(255, 80, 90),   Desc = "x2.5 coin pickup range." },
+	{ Key = "PetSlots",    Id = 0, Name = "+3 Pet Equips", Emoji = "🐾", Price = 179, Color = Color3.fromRGB(170, 100, 255), Desc = "Equip 3 more pets at once." },
+}
+
+Config.Products = {
+	{ Key = "CoinsSmall",  Id = 0, Name = "Bag of Coins",   Emoji = "💰", Price = 25,  Minutes = 5,  Color = Color3.fromRGB(255, 200, 50) },
+	{ Key = "CoinsMedium", Id = 0, Name = "Chest of Coins", Emoji = "🧰", Price = 99,  Minutes = 25, Color = Color3.fromRGB(255, 160, 40) },
+	{ Key = "CoinsLarge",  Id = 0, Name = "Vault of Coins", Emoji = "🏦", Price = 299, Minutes = 90, Color = Color3.fromRGB(255, 110, 60) },
+	{ Key = "SkipRebirth", Id = 0, Name = "Skip Rebirth",   Emoji = "⏩", Price = 49,  Color = Color3.fromRGB(170, 90, 255) },
+}
+
+-- Ve Studiu (Play Test) se budeš tvářit, že vlastníš všechny gamepassy.
+Config.StudioOwnsAllPasses = false
+
+-- ------------------------------------------------------------
+--  RARITY
+-- ------------------------------------------------------------
+Config.RarityOrder = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Secret" }
+Config.Rarities = {
+	Common    = { Color = Color3.fromRGB(190, 198, 210), Dark = Color3.fromRGB(96, 104, 120) },
+	Uncommon  = { Color = Color3.fromRGB(96, 226, 90),   Dark = Color3.fromRGB(30, 120, 40) },
+	Rare      = { Color = Color3.fromRGB(70, 170, 255),  Dark = Color3.fromRGB(20, 80, 170) },
+	Epic      = { Color = Color3.fromRGB(190, 90, 255),  Dark = Color3.fromRGB(96, 30, 160) },
+	Legendary = { Color = Color3.fromRGB(255, 200, 40),  Dark = Color3.fromRGB(190, 110, 0) },
+	Mythic    = { Color = Color3.fromRGB(255, 70, 120),  Dark = Color3.fromRGB(150, 10, 60) },
+	Secret    = { Color = Color3.fromRGB(40, 40, 52),    Dark = Color3.fromRGB(0, 0, 0) },
+}
+Config.LuckyRarities = { Rare = true, Epic = true, Legendary = true, Mythic = true, Secret = true }
+
+-- ------------------------------------------------------------
+--  MAZLÍČCI (Bonus = kolik přidají k násobiči mincí)
+-- ------------------------------------------------------------
+Config.Pets = {
+	Doggy      = { Emoji = "🐶", Rarity = "Common",    Bonus = 0.25 },
+	Kitty      = { Emoji = "🐱", Rarity = "Common",    Bonus = 0.35 },
+	Bunny      = { Emoji = "🐰", Rarity = "Uncommon",  Bonus = 0.7 },
+	Foxy       = { Emoji = "🦊", Rarity = "Rare",      Bonus = 1.5 },
+	Unicorn    = { Emoji = "🦄", Rarity = "Legendary", Bonus = 5 },
+
+	Lizard     = { Emoji = "🦎", Rarity = "Common",    Bonus = 2 },
+	Camel      = { Emoji = "🐪", Rarity = "Uncommon",  Bonus = 3.5 },
+	Scorpion   = { Emoji = "🦂", Rarity = "Rare",      Bonus = 7 },
+	Cobra      = { Emoji = "🐍", Rarity = "Epic",      Bonus = 14 },
+	SandDragon = { Emoji = "🐲", Rarity = "Legendary", Bonus = 35 },
+
+	Penguin    = { Emoji = "🐧", Rarity = "Common",    Bonus = 15 },
+	Owl        = { Emoji = "🦉", Rarity = "Uncommon",  Bonus = 28 },
+	IceWolf    = { Emoji = "🐺", Rarity = "Rare",      Bonus = 50 },
+	Shark      = { Emoji = "🦈", Rarity = "Epic",      Bonus = 100 },
+	FrostDragon= { Emoji = "🐉", Rarity = "Mythic",    Bonus = 300 },
+
+	Alien      = { Emoji = "👽", Rarity = "Rare",      Bonus = 160 },
+	Robot      = { Emoji = "🤖", Rarity = "Epic",      Bonus = 320 },
+	Octo       = { Emoji = "🐙", Rarity = "Legendary", Bonus = 750 },
+	Ghost      = { Emoji = "👻", Rarity = "Mythic",    Bonus = 2000 },
+	CosmicKing = { Emoji = "👑", Rarity = "Secret",    Bonus = 12000 },
+}
+
+-- ------------------------------------------------------------
+--  ZÓNY A VAJÍČKA
+-- ------------------------------------------------------------
+Config.ZoneLength = 180
+Config.ZoneWidth = 160
+
+Config.Zones = {
+	{
+		Name = "Sunny Meadow", Emoji = "🌻", Price = 0, CoinValue = 5,
+		Ground = Color3.fromRGB(72, 178, 52), Material = Enum.Material.Grass, Accent = Color3.fromRGB(255, 196, 20),
+		Terrain = Enum.Material.Grass, Patch = Enum.Material.LeafyGrass, PatchColor = Color3.fromRGB(52, 148, 40),
+		Path = Enum.Material.Cobblestone, PathColor = Color3.fromRGB(150, 138, 124),
+		Shore = Enum.Material.Sand, Cliff = Enum.Material.Rock, CliffColor = Color3.fromRGB(118, 104, 92),
+		Pickup = "Coin",
+		Egg = { Name = "Basic Egg", Price = 100, Color = Color3.fromRGB(255, 236, 180),
+			Pets = { { "Doggy", 50 }, { "Kitty", 30 }, { "Bunny", 15 }, { "Foxy", 4.5 }, { "Unicorn", 0.5 } } },
+	},
+	{
+		Name = "Golden Desert", Emoji = "🏜️", Price = 2500, CoinValue = 40,
+		Ground = Color3.fromRGB(240, 190, 92), Material = Enum.Material.Sand, Accent = Color3.fromRGB(255, 120, 20),
+		Terrain = Enum.Material.Sand, Patch = Enum.Material.Sand, PatchColor = Color3.fromRGB(240, 190, 92),
+		Path = Enum.Material.Limestone, PathColor = Color3.fromRGB(226, 186, 130),
+		Shore = Enum.Material.Sand, Cliff = Enum.Material.Sandstone, CliffColor = Color3.fromRGB(200, 120, 64),
+		Pickup = "Coin",
+		Egg = { Name = "Desert Egg", Price = 2500, Color = Color3.fromRGB(255, 150, 40),
+			Pets = { { "Lizard", 50 }, { "Camel", 30 }, { "Scorpion", 15 }, { "Cobra", 4.6 }, { "SandDragon", 0.4 } } },
+	},
+	{
+		Name = "Crystal Caves", Emoji = "💎", Price = 75000, CoinValue = 300,
+		Ground = Color3.fromRGB(56, 66, 118), Material = Enum.Material.Slate, Accent = Color3.fromRGB(20, 200, 255),
+		Terrain = Enum.Material.Slate, Patch = Enum.Material.Glacier, PatchColor = Color3.fromRGB(100, 196, 255),
+		Path = Enum.Material.Glacier, PathColor = Color3.fromRGB(100, 196, 255),
+		Shore = Enum.Material.Rock, Cliff = Enum.Material.Rock, CliffColor = Color3.fromRGB(118, 104, 92),
+		Pickup = "Gem",
+		Egg = { Name = "Crystal Egg", Price = 50000, Color = Color3.fromRGB(40, 190, 255),
+			Pets = { { "Penguin", 50 }, { "Owl", 30 }, { "IceWolf", 15 }, { "Shark", 4.8 }, { "FrostDragon", 0.2 } } },
+	},
+	{
+		Name = "Galaxy Island", Emoji = "🌌", Price = 3000000, CoinValue = 2500,
+		Ground = Color3.fromRGB(78, 42, 128), Material = Enum.Material.Basalt, Accent = Color3.fromRGB(210, 60, 255),
+		Terrain = Enum.Material.Basalt, Patch = Enum.Material.Asphalt, PatchColor = Color3.fromRGB(40, 36, 96),
+		Path = Enum.Material.Pavement, PathColor = Color3.fromRGB(48, 56, 120),
+		Shore = Enum.Material.Basalt, Cliff = Enum.Material.Basalt, CliffColor = Color3.fromRGB(78, 42, 128),
+		Pickup = "Star",
+		Egg = { Name = "Galaxy Egg", Price = 1500000, Color = Color3.fromRGB(170, 70, 255),
+			Pets = { { "Alien", 55 }, { "Robot", 30 }, { "Octo", 12 }, { "Ghost", 2.99 }, { "CosmicKing", 0.01 } } },
+	},
+}
+
+Config.CoinsPerZone = 45        -- kolik mincí leží naráz v jedné zóně
+Config.ChestChance = 0.06       -- šance, že místo mince spadne truhla
+Config.ChestMultiplier = 12
+
+-- ------------------------------------------------------------
+--  VYLEPŠENÍ ZA MINCE
+-- ------------------------------------------------------------
+Config.Upgrades = {
+	{ Key = "Magnet", Name = "Magnet Range", Emoji = "🧲", Max = 10, BaseCost = 150, Growth = 2.2, Color = Color3.fromRGB(255, 80, 90) },
+	{ Key = "Speed",  Name = "Walk Speed",   Emoji = "👟", Max = 10, BaseCost = 200, Growth = 2.3, Color = Color3.fromRGB(70, 170, 255) },
+	{ Key = "Value",  Name = "Coin Value",   Emoji = "💰", Max = 20, BaseCost = 500, Growth = 2.5, Color = Color3.fromRGB(255, 196, 40) },
+}
+
+function Config.UpgradeCost(key, level)
+	for _, u in ipairs(Config.Upgrades) do
+		if u.Key == key then
+			return math.floor(u.BaseCost * (u.Growth ^ level))
+		end
+	end
+	return math.huge
+end
+
+function Config.MagnetRange(level, hasPass)
+	local r = 7 + 2.5 * level
+	if hasPass then r = r * 2.5 end
+	return r
+end
+
+function Config.WalkSpeed(level)
+	return 18 + 2 * level
+end
+
+function Config.ValueMultiplier(level)
+	return 1 + 0.25 * level
+end
+
+-- ------------------------------------------------------------
+--  REBIRTH, LEVEL, DENNÍ ODMĚNY
+-- ------------------------------------------------------------
+function Config.RebirthCost(rebirths)
+	return math.floor(100000 * (5 ^ rebirths))
+end
+
+function Config.RebirthMultiplier(rebirths)
+	return 1 + 0.5 * rebirths
+end
+
+function Config.XPForLevel(level)
+	return math.floor(25 * (level ^ 1.4))
+end
+
+Config.BaseEquipSlots = 3
+Config.MaxPets = 60
+
+Config.DailyRewards = { 1, 2, 3, 5, 8, 12, 20 } -- násobek „pár minut sbírání“
+
+-- Odhad výdělku za X minut – podle toho se počítají balíčky mincí a denní odměny.
+function Config.EstimateEarnings(maxZone, multiplier, minutes)
+	local zone = Config.Zones[maxZone] or Config.Zones[1]
+	return math.max(250, math.floor(zone.CoinValue * multiplier * 2.5 * 60 * minutes))
+end
+
+-- ------------------------------------------------------------
+--  ZVUKY A HUDBA (vlastní ID nahraj na create.roblox.com)
+-- ------------------------------------------------------------
+Config.Sounds = {
+	Click   = "rbxasset://sounds/electronicpingshort.wav",
+	Coin    = "rbxasset://sounds/electronicpingshort.wav",
+	Hatch   = "rbxasset://sounds/swoosh.wav",
+	Success = "rbxasset://sounds/electronicpingshort.wav",
+}
+Config.MusicId = "" -- např. "rbxassetid://1234567890"
+
+return Config
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="RBX00000002"><Properties><string name="Name">Format</string><ProtectedString name="Source"><![CDATA[-- Formátování čísel: 1234 -> "1.23K", 572831 -> "572,831"
+local Format = {}
+
+local SUFFIXES = { "", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc" }
+
+-- "1.50" -> "1.5", "2.00" -> "2", "500" zůstane "500"
+function Format.Trim(s)
+	if s:find("%.") then
+		s = s:gsub("0+$", "")
+		s = s:gsub("%.$", "")
+	end
+	return s
+end
+
+function Format.Short(n)
+	n = tonumber(n) or 0
+	if n < 1000 then
+		if n == math.floor(n) then
+			return tostring(n)
+		end
+		return string.format("%.1f", n)
+	end
+	local i = 1
+	while n >= 1000 and i < #SUFFIXES do
+		n = n / 1000
+		i = i + 1
+	end
+	local s
+	if n >= 100 then
+		s = string.format("%d", math.floor(n))
+	elseif n >= 10 then
+		s = string.format("%.1f", math.floor(n * 10) / 10)
+	else
+		s = string.format("%.2f", math.floor(n * 100) / 100)
+	end
+	return Format.Trim(s) .. SUFFIXES[i]
+end
+
+function Format.Commas(n)
+	n = math.floor(tonumber(n) or 0)
+	if n >= 1e15 then
+		return Format.Short(n)
+	end
+	local s = tostring(n)
+	local out = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+	return (out:gsub("^,", ""))
+end
+
+function Format.Mult(n)
+	n = tonumber(n) or 1
+	if n >= 1000 then
+		return "x" .. Format.Short(n)
+	end
+	return "x" .. Format.Trim(string.format("%.2f", n))
+end
+
+function Format.Time(seconds)
+	seconds = math.max(0, math.floor(seconds))
+	local h = math.floor(seconds / 3600)
+	local m = math.floor((seconds % 3600) / 60)
+	local s = seconds % 60
+	return string.format("%02d:%02d:%02d", h, m, s)
+end
+
+function Format.Chance(p)
+	if p >= 1 then
+		return string.format("%g%%", math.floor(p * 10 + 0.5) / 10)
+	end
+	return string.format("%g%%", p)
+end
+
+return Format
+]]></ProtectedString></Properties></Item>
+</Item>
+</Item>
+<Item class="ServerScriptService" referent="RBX00000009"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Folder" referent="RBX00000008"><Properties><string name="Name">Server</string></Properties><Item class="ModuleScript" referent="RBX00000005"><Properties><string name="Name">DataService</string><ProtectedString name="Source"><![CDATA[-- ============================================================
+--  DataService – bezpečné ukládání postupu hráče (DataStore)
+--  * načtení s opakováním, při selhání hráče raději vyhodí,
+--    než aby mu přepsal uložený postup prázdnými daty
+--  * autosave každou minutu, uložení při odchodu i vypnutí serveru
+-- ============================================================
+
+local DataStoreService = game:GetService("DataStoreService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+
+local DataService = {}
+
+local DEFAULT = {
+	Version = 1,
+	Coins = 0,
+	TotalCoins = 0,
+	Rebirths = 0,
+	Level = 1,
+	XP = 0,
+	MaxZone = 1,
+	Pets = {},
+	NextPetId = 1,
+	Discovered = {},
+	Hatched = 0,
+	Upgrades = { Magnet = 0, Speed = 0, Value = 0 },
+	Daily = { Last = 0, Streak = 0 },
+	Settings = { Music = true, Sounds = true, LowGraphics = false, HidePlayers = false, HidePets = false },
+	Purchases = {},
+	PlayTime = 0,
+}
+
+local profiles = {}   -- [player] = data
+local canSave = {}    -- [player] = true pokud se data korektně načetla
+local store = nil
+
+local ok = pcall(function()
+	store = DataStoreService:GetDataStore(Config.DataStoreKey)
+end)
+if not ok then
+	warn("[DataService] DataStore nedostupný – ve Studiu zapni Game Settings > Security > Enable Studio Access to API Services")
+end
+
+local function deepCopy(t)
+	if type(t) ~= "table" then return t end
+	local c = {}
+	for k, v in pairs(t) do c[k] = deepCopy(v) end
+	return c
+end
+
+local function reconcile(data, template)
+	for k, v in pairs(template) do
+		if data[k] == nil then
+			data[k] = deepCopy(v)
+		elseif type(v) == "table" and type(data[k]) == "table" and next(v) ~= nil then
+			reconcile(data[k], v)
+		end
+	end
+	return data
+end
+
+local function keyFor(player)
+	return "Player_" .. player.UserId
+end
+
+function DataService.Load(player)
+	local data, loaded = nil, false
+	if store then
+		local attempts = RunService:IsStudio() and 1 or 4
+		for attempt = 1, attempts do
+			local success, result = pcall(function()
+				return store:GetAsync(keyFor(player))
+			end)
+			if success then
+				data = result
+				loaded = true
+				break
+			end
+			warn("[DataService] Načtení selhalo (" .. attempt .. "): " .. tostring(result))
+			if attempt < attempts then task.wait(attempt) end
+		end
+	end
+
+	if not loaded and not RunService:IsStudio() then
+		player:Kick("Nepodařilo se načíst tvůj postup. Zkus se připojit znovu za chvíli.")
+		return nil
+	end
+
+	if type(data) ~= "table" then
+		data = deepCopy(DEFAULT)
+	end
+	reconcile(data, DEFAULT)
+
+	if not player.Parent then return nil end
+	profiles[player] = data
+	canSave[player] = loaded
+	return data
+end
+
+function DataService.Get(player)
+	return profiles[player]
+end
+
+function DataService.Save(player)
+	local data = profiles[player]
+	if not data or not canSave[player] or not store then
+		return false
+	end
+	local success, err = pcall(function()
+		store:UpdateAsync(keyFor(player), function()
+			return data
+		end)
+	end)
+	if not success then
+		warn("[DataService] Uložení selhalo: " .. tostring(err))
+	end
+	return success
+end
+
+function DataService.Release(player)
+	DataService.Save(player)
+	profiles[player] = nil
+	canSave[player] = nil
+end
+
+function DataService.Start()
+	task.spawn(function()
+		while true do
+			task.wait(60)
+			for _, player in ipairs(Players:GetPlayers()) do
+				task.spawn(DataService.Save, player)
+			end
+		end
+	end)
+
+	game:BindToClose(function()
+		local pending = 0
+		for _, player in ipairs(Players:GetPlayers()) do
+			pending = pending + 1
+			task.spawn(function()
+				DataService.Save(player)
+				pending = pending - 1
+			end)
+		end
+		local start = os.clock()
+		while pending > 0 and os.clock() - start < 25 do
+			task.wait()
+		end
+	end)
+end
+
+return DataService
+]]></ProtectedString></Properties></Item>
+<Item class="Script" referent="RBX00000006"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- ============================================================
+--  MEGA COIN SIMULATOR – serverová logika
+--  Všechno důležité (mince, vajíčka, rebirth, nákupy) počítá
+--  server, takže to hráči nemůžou jednoduše podvádět.
+-- ============================================================
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MarketplaceService = game:GetService("MarketplaceService")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local RunService = game:GetService("RunService")
+local HttpService = game:GetService("HttpService")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Format = require(ReplicatedStorage.Shared.Format)
+local DataService = require(script.Parent.DataService)
+local World = require(script.Parent.World)
+
+-- ------------------------------------------------------------
+--  Remotes
+-- ------------------------------------------------------------
+local remotes = Instance.new("Folder")
+remotes.Name = "Remotes"
+local StateEvent = Instance.new("RemoteEvent")
+StateEvent.Name = "State"
+StateEvent.Parent = remotes
+local FxEvent = Instance.new("RemoteEvent")
+FxEvent.Name = "Fx"
+FxEvent.Parent = remotes
+local RequestFn = Instance.new("RemoteFunction")
+RequestFn.Name = "Request"
+RequestFn.Parent = remotes
+
+local spawnLocation = World.Build()
+DataService.Start()
+remotes.Parent = ReplicatedStorage -- až po postavení světa, klient na to čeká
+
+local passes = {}        -- [player] = { Key = true }
+local friendBoost = {}   -- [player] = 0..0.5
+local dirty = {}         -- [player] = true
+local cooldowns = {}     -- [player] = { action = time }
+local rateTokens = {}    -- [player] = počet požadavků
+local coinRng = Random.new()
+
+local passById, productById = {}, {}
+for _, p in ipairs(Config.GamePasses) do
+	if p.Id ~= 0 then passById[p.Id] = p end
+end
+for _, p in ipairs(Config.Products) do
+	if p.Id ~= 0 then productById[p.Id] = p end
+end
+
+-- ------------------------------------------------------------
+--  Výpočty
+-- ------------------------------------------------------------
+local function hasPass(player, key)
+	return passes[player] ~= nil and passes[player][key] == true
+end
+
+local function getStats(player, data)
+	local petMult = 1
+	local equipped = 0
+	for _, pet in ipairs(data.Pets) do
+		if pet.Equipped then
+			local def = Config.Pets[pet.Name]
+			if def then
+				petMult = petMult + def.Bonus
+				equipped = equipped + 1
+			end
+		end
+	end
+	local rebirthMult = Config.RebirthMultiplier(data.Rebirths)
+	local valueMult = Config.ValueMultiplier(data.Upgrades.Value)
+	local passMult = 1
+	if hasPass(player, "DoubleCoins") then passMult = passMult * 2 end
+	if hasPass(player, "VIP") then passMult = passMult * 1.5 end
+	local friend = 1 + (friendBoost[player] or 0)
+
+	local slots = Config.BaseEquipSlots
+	if hasPass(player, "VIP") then slots = slots + 2 end
+	if hasPass(player, "PetSlots") then slots = slots + 3 end
+
+	return {
+		PetMult = petMult,
+		RebirthMult = rebirthMult,
+		ValueMult = valueMult,
+		PassMult = passMult,
+		FriendBoost = friendBoost[player] or 0,
+		Total = petMult * rebirthMult * valueMult * passMult * friend,
+		EquipSlots = slots,
+		Equipped = equipped,
+		Magnet = Config.MagnetRange(data.Upgrades.Magnet, hasPass(player, "Magnet")),
+		RebirthCost = Config.RebirthCost(data.Rebirths),
+		NextRebirthMult = Config.RebirthMultiplier(data.Rebirths + 1),
+		XPNeeded = Config.XPForLevel(data.Level),
+	}
+end
+
+local function markDirty(player)
+	dirty[player] = true
+end
+
+local function notify(player, text, kind)
+	FxEvent:FireClient(player, "Notify", { Text = text, Kind = kind or "info" })
+end
+
+local function updateLeaderstats(player, data)
+	local ls = player:FindFirstChild("leaderstats")
+	if not ls then return end
+	ls.Coins.Value = math.floor(data.Coins)
+	ls.Rebirths.Value = data.Rebirths
+end
+
+local function updateCharacter(player)
+	local data = DataService.Get(player)
+	local char = player.Character
+	if not data or not char then return end
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.WalkSpeed = Config.WalkSpeed(data.Upgrades.Speed)
+	end
+	local head = char:FindFirstChild("Head")
+	local tag = head and head:FindFirstChild("VipTag")
+	if head and hasPass(player, "VIP") and not tag then
+		local bb = Instance.new("BillboardGui")
+		bb.Name = "VipTag"
+		bb.Size = UDim2.new(4, 0, 1, 0)
+		bb.StudsOffset = Vector3.new(0, 2.6, 0)
+		bb.MaxDistance = 80
+		local t = Instance.new("TextLabel")
+		t.BackgroundTransparency = 1
+		t.Size = UDim2.fromScale(1, 1)
+		t.Text = "👑 VIP"
+		t.TextScaled = true
+		t.Font = Enum.Font.FredokaOne
+		t.TextColor3 = Color3.fromRGB(255, 215, 60)
+		local s = Instance.new("UIStroke")
+		s.Thickness = 2
+		s.Parent = t
+		t.Parent = bb
+		bb.Parent = head
+	end
+end
+
+local function updatePetsAttribute(player, data)
+	local names = {}
+	for _, pet in ipairs(data.Pets) do
+		if pet.Equipped then table.insert(names, pet.Name) end
+	end
+	player:SetAttribute("Pets", HttpService:JSONEncode(names))
+end
+
+local function addCoins(player, data, amount)
+	data.Coins = data.Coins + amount
+	if amount > 0 then
+		data.TotalCoins = data.TotalCoins + amount
+	end
+	updateLeaderstats(player, data)
+	markDirty(player)
+end
+
+local function addXP(player, data, amount)
+	data.XP = data.XP + amount
+	local leveled = false
+	while data.XP >= Config.XPForLevel(data.Level) do
+		data.XP = data.XP - Config.XPForLevel(data.Level)
+		data.Level = data.Level + 1
+		leveled = true
+	end
+	if leveled then
+		FxEvent:FireClient(player, "LevelUp", { Level = data.Level })
+	end
+	markDirty(player)
+end
+
+local function onCooldown(player, action, seconds)
+	cooldowns[player] = cooldowns[player] or {}
+	local now = os.clock()
+	local last = cooldowns[player][action]
+	if last and now - last < seconds then
+		return true
+	end
+	cooldowns[player][action] = now
+	return false
+end
+
+-- ------------------------------------------------------------
+--  Akce hráče
+-- ------------------------------------------------------------
+local Actions = {}
+
+local function countEquipped(data)
+	local n = 0
+	for _, pet in ipairs(data.Pets) do
+		if pet.Equipped then n = n + 1 end
+	end
+	return n
+end
+
+local function findPet(data, id)
+	for index, pet in ipairs(data.Pets) do
+		if pet.Id == id then return pet, index end
+	end
+	return nil
+end
+
+local function rollPet(player, egg)
+	local lucky = hasPass(player, "Lucky")
+	local total = 0
+	local weights = {}
+	for i, entry in ipairs(egg.Pets) do
+		local w = entry[2]
+		if lucky and Config.LuckyRarities[Config.Pets[entry[1]].Rarity] then
+			w = w * 2
+		end
+		weights[i] = w
+		total = total + w
+	end
+	local roll = coinRng:NextNumber() * total
+	for i, entry in ipairs(egg.Pets) do
+		roll = roll - weights[i]
+		if roll <= 0 then return entry[1] end
+	end
+	return egg.Pets[1][1]
+end
+
+function Actions.Hatch(player, data, zoneIndex)
+	zoneIndex = tonumber(zoneIndex)
+	local zone = zoneIndex and Config.Zones[zoneIndex]
+	if not zone then return false, "Unknown egg" end
+	if zoneIndex > data.MaxZone then return false, "Unlock " .. zone.Name .. " first!" end
+	if onCooldown(player, "Hatch", 1.4) then return false, nil end
+	if #data.Pets >= Config.MaxPets then return false, "Your pet inventory is full! Delete some pets." end
+	if data.Coins < zone.Egg.Price then return false, "Not enough coins! Need 💰" .. Format.Short(zone.Egg.Price) end
+
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local egg = World.Eggs[zoneIndex]
+	if not root or not egg or (root.Position - egg.Position).Magnitude > 30 then
+		return false, "Get closer to the egg!"
+	end
+
+	addCoins(player, data, -zone.Egg.Price)
+	local petName = rollPet(player, zone.Egg)
+	local isNew = not data.Discovered[petName]
+	data.Discovered[petName] = true
+	data.Hatched = data.Hatched + 1
+
+	local pet = { Id = "P" .. data.NextPetId, Name = petName, Equipped = false }
+	data.NextPetId = data.NextPetId + 1
+	table.insert(data.Pets, pet)
+
+	local stats = getStats(player, data)
+	if stats.Equipped < stats.EquipSlots then
+		pet.Equipped = true
+		updatePetsAttribute(player, data)
+	end
+
+	addXP(player, data, 10)
+	FxEvent:FireClient(player, "Hatch", { Pet = petName, New = isNew, Zone = zoneIndex })
+	markDirty(player)
+	return true
+end
+
+function Actions.UnlockZone(player, data, zoneIndex)
+	zoneIndex = tonumber(zoneIndex)
+	local zone = zoneIndex and Config.Zones[zoneIndex]
+	if not zone then return false, "Unknown zone" end
+	if zoneIndex <= data.MaxZone then return false, "Already unlocked" end
+	if zoneIndex ~= data.MaxZone + 1 then return false, "Unlock " .. Config.Zones[data.MaxZone + 1].Name .. " first!" end
+	if data.Coins < zone.Price then return false, "Not enough coins! Need 💰" .. Format.Short(zone.Price) end
+
+	addCoins(player, data, -zone.Price)
+	data.MaxZone = zoneIndex
+	addXP(player, data, 50)
+	FxEvent:FireClient(player, "ZoneUnlocked", { Zone = zoneIndex })
+	markDirty(player)
+	return true
+end
+
+local function doRebirth(player, data)
+	data.Coins = 0
+	data.MaxZone = 1
+	data.Rebirths = data.Rebirths + 1
+	updateLeaderstats(player, data)
+	local char = player.Character
+	if char then
+		char:PivotTo(spawnLocation.CFrame + Vector3.new(0, 5, 0))
+	end
+	FxEvent:FireClient(player, "Rebirth", { Rebirths = data.Rebirths, Mult = Config.RebirthMultiplier(data.Rebirths) })
+	markDirty(player)
+end
+
+function Actions.Rebirth(player, data)
+	local cost = Config.RebirthCost(data.Rebirths)
+	if data.Coins < cost then return false, "You need 💰" .. Format.Short(cost) .. " to rebirth" end
+	if onCooldown(player, "Rebirth", 2) then return false, nil end
+	doRebirth(player, data)
+	return true
+end
+
+function Actions.Upgrade(player, data, key)
+	local def
+	for _, u in ipairs(Config.Upgrades) do
+		if u.Key == key then def = u end
+	end
+	if not def then return false, "Unknown upgrade" end
+	local level = data.Upgrades[key] or 0
+	if level >= def.Max then return false, "Already maxed!" end
+	local cost = Config.UpgradeCost(key, level)
+	if data.Coins < cost then return false, "Not enough coins!" end
+	addCoins(player, data, -cost)
+	data.Upgrades[key] = level + 1
+	updateCharacter(player)
+	markDirty(player)
+	return true
+end
+
+function Actions.Equip(player, data, id)
+	local pet = findPet(data, id)
+	if not pet then return false, "Pet not found" end
+	if pet.Equipped then return true end
+	local stats = getStats(player, data)
+	if stats.Equipped >= stats.EquipSlots then return false, "All pet slots are full!" end
+	pet.Equipped = true
+	updatePetsAttribute(player, data)
+	markDirty(player)
+	return true
+end
+
+function Actions.Unequip(player, data, id)
+	local pet = findPet(data, id)
+	if not pet then return false, "Pet not found" end
+	pet.Equipped = false
+	updatePetsAttribute(player, data)
+	markDirty(player)
+	return true
+end
+
+function Actions.EquipBest(player, data)
+	local stats = getStats(player, data)
+	local sorted = {}
+	for _, pet in ipairs(data.Pets) do
+		pet.Equipped = false
+		table.insert(sorted, pet)
+	end
+	table.sort(sorted, function(a, b)
+		local da, db = Config.Pets[a.Name], Config.Pets[b.Name]
+		return (da and da.Bonus or 0) > (db and db.Bonus or 0)
+	end)
+	for i = 1, math.min(stats.EquipSlots, #sorted) do
+		sorted[i].Equipped = true
+	end
+	updatePetsAttribute(player, data)
+	markDirty(player)
+	return true
+end
+
+function Actions.Delete(player, data, id)
+	local pet, index = findPet(data, id)
+	if not pet then return false, "Pet not found" end
+	table.remove(data.Pets, index)
+	updatePetsAttribute(player, data)
+	markDirty(player)
+	return true
+end
+
+function Actions.ClaimDaily(player, data)
+	local now = os.time()
+	local since = now - data.Daily.Last
+	if since < 20 * 3600 then return false, "Come back in " .. Format.Time(20 * 3600 - since) end
+	if since > 48 * 3600 then
+		data.Daily.Streak = 1
+	else
+		data.Daily.Streak = (data.Daily.Streak % #Config.DailyRewards) + 1
+	end
+	data.Daily.Last = now
+	local stats = getStats(player, data)
+	local reward = Config.EstimateEarnings(data.MaxZone, stats.Total, Config.DailyRewards[data.Daily.Streak])
+	addCoins(player, data, reward)
+	FxEvent:FireClient(player, "Reward", { Amount = reward, Title = "Day " .. data.Daily.Streak .. " reward!" })
+	markDirty(player)
+	return true
+end
+
+function Actions.Setting(player, data, key, value)
+	if type(key) ~= "string" or type(value) ~= "boolean" or data.Settings[key] == nil then
+		return false, nil
+	end
+	data.Settings[key] = value
+	markDirty(player)
+	return true
+end
+
+RequestFn.OnServerInvoke = function(player, action, a, b)
+	rateTokens[player] = (rateTokens[player] or 0) + 1
+	if rateTokens[player] > 20 then
+		return { ok = false }
+	end
+	local data = DataService.Get(player)
+	local fn = type(action) == "string" and Actions[action]
+	if not data or not fn then
+		return { ok = false }
+	end
+	local ok, success, msg = pcall(fn, player, data, a, b)
+	if not ok then
+		warn("[Request] " .. tostring(action) .. " error: " .. tostring(success))
+		return { ok = false, msg = "Something went wrong" }
+	end
+	return { ok = success, msg = msg }
+end
+
+task.spawn(function()
+	while true do
+		task.wait(1)
+		rateTokens = {}
+	end
+end)
+
+ProximityPromptService.PromptTriggered:Connect(function(prompt, player)
+	local data = DataService.Get(player)
+	if not data then return end
+	local zone = prompt:GetAttribute("Zone")
+	local success, msg
+	if prompt.Name == "HatchPrompt" then
+		success, msg = Actions.Hatch(player, data, zone)
+	elseif prompt.Name == "UnlockPrompt" then
+		success, msg = Actions.UnlockZone(player, data, zone)
+	end
+	if not success and msg then
+		notify(player, msg, "error")
+	end
+end)
+
+-- ------------------------------------------------------------
+--  Sbírání mincí (server kontroluje vzdálenost = bez podvádění)
+-- ------------------------------------------------------------
+local collectAcc = 0
+RunService.Heartbeat:Connect(function(dt)
+	collectAcc = collectAcc + dt
+	if collectAcc < 0.1 then return end
+	collectAcc = 0
+
+	local coins = World.GetCoins()
+	for _, player in ipairs(Players:GetPlayers()) do
+		local data = DataService.Get(player)
+		local char = player.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if data and root and hum and hum.Health > 0 then
+			local stats = getStats(player, data)
+			local r2 = stats.Magnet * stats.Magnet
+			local rp = root.Position
+			local collected = nil
+			for _, coin in ipairs(coins) do
+				if coin.Parent then
+					local zone = coin:GetAttribute("Zone") or 1
+					if zone <= data.MaxZone then
+						local cp = coin.Position
+						local dx, dz, dy = cp.X - rp.X, cp.Z - rp.Z, cp.Y - rp.Y
+						if dx * dx + dz * dz <= r2 and math.abs(dy) < 14 then
+							local amount = math.floor((coin:GetAttribute("Value") or 1) * stats.Total)
+							collected = collected or {}
+							table.insert(collected, { cp, amount, coin.Name == "Chest" })
+							addCoins(player, data, amount)
+							addXP(player, data, coin.Name == "Chest" and 8 or 1)
+							coin:Destroy()
+							World.CoinCount[zone] = World.CoinCount[zone] - 1
+							task.delay(coinRng:NextNumber(1.5, 5), function()
+								if World.CoinCount[zone] < Config.CoinsPerZone then
+									World.SpawnCoin(zone, coinRng)
+								end
+							end)
+						end
+					end
+				end
+			end
+			if collected then
+				FxEvent:FireClient(player, "Coins", collected)
+			end
+		end
+	end
+end)
+
+-- ------------------------------------------------------------
+--  Posílání stavu klientovi
+-- ------------------------------------------------------------
+local function buildState(player, data)
+	return {
+		Coins = data.Coins,
+		TotalCoins = data.TotalCoins,
+		Rebirths = data.Rebirths,
+		Level = data.Level,
+		XP = data.XP,
+		MaxZone = data.MaxZone,
+		Pets = data.Pets,
+		Discovered = data.Discovered,
+		Hatched = data.Hatched,
+		Upgrades = data.Upgrades,
+		Daily = data.Daily,
+		Settings = data.Settings,
+		Passes = passes[player] or {},
+		Stats = getStats(player, data),
+		ServerTime = os.time(),
+	}
+end
+
+task.spawn(function()
+	while true do
+		task.wait(0.15)
+		for player in pairs(dirty) do
+			dirty[player] = nil
+			local data = DataService.Get(player)
+			if data and player.Parent then
+				StateEvent:FireClient(player, buildState(player, data))
+			end
+		end
+	end
+end)
+
+-- ------------------------------------------------------------
+--  Kamarádi = bonus
+-- ------------------------------------------------------------
+local function recomputeFriendBoost()
+	local list = Players:GetPlayers()
+	for _, p in ipairs(list) do
+		local count = 0
+		for _, o in ipairs(list) do
+			if o ~= p then
+				local ok, isFriend = pcall(function() return p:IsFriendsWith(o.UserId) end)
+				if ok and isFriend then count = count + 1 end
+			end
+		end
+		local boost = math.min(0.5, count * 0.1)
+		if boost ~= friendBoost[p] then
+			friendBoost[p] = boost
+			markDirty(p)
+		end
+	end
+end
+
+-- ------------------------------------------------------------
+--  Hráči
+-- ------------------------------------------------------------
+local function loadPasses(player)
+	local owned = {}
+	local studioAll = RunService:IsStudio() and Config.StudioOwnsAllPasses
+	for _, p in ipairs(Config.GamePasses) do
+		if studioAll then
+			owned[p.Key] = true
+		elseif p.Id ~= 0 then
+			local ok, has = pcall(function()
+				return MarketplaceService:UserOwnsGamePassAsync(player.UserId, p.Id)
+			end)
+			if ok and has then owned[p.Key] = true end
+		end
+	end
+	passes[player] = owned
+end
+
+local function onPlayerAdded(player)
+	local ls = Instance.new("Folder")
+	ls.Name = "leaderstats"
+	local coins = Instance.new("NumberValue")
+	coins.Name = "Coins"
+	coins.Parent = ls
+	local reb = Instance.new("IntValue")
+	reb.Name = "Rebirths"
+	reb.Parent = ls
+	ls.Parent = player
+
+	loadPasses(player)
+	local data = DataService.Load(player)
+	if not data then return end
+
+	updateLeaderstats(player, data)
+	updatePetsAttribute(player, data)
+	player.CharacterAdded:Connect(function()
+		task.wait(0.1)
+		updateCharacter(player)
+	end)
+	if player.Character then updateCharacter(player) end
+
+	markDirty(player)
+	task.spawn(recomputeFriendBoost)
+
+	task.spawn(function()
+		while player.Parent do
+			task.wait(60)
+			local d = DataService.Get(player)
+			if d then d.PlayTime = d.PlayTime + 60 end
+		end
+	end)
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+for _, p in ipairs(Players:GetPlayers()) do
+	task.spawn(onPlayerAdded, p)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+	DataService.Release(player)
+	passes[player] = nil
+	friendBoost[player] = nil
+	dirty[player] = nil
+	cooldowns[player] = nil
+	task.defer(recomputeFriendBoost)
+end)
+
+-- ------------------------------------------------------------
+--  Robux: gamepassy a developer products
+-- ------------------------------------------------------------
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
+	if not purchased then return end
+	local def = passById[passId]
+	if not def then return end
+	passes[player] = passes[player] or {}
+	passes[player][def.Key] = true
+	updateCharacter(player)
+	FxEvent:FireClient(player, "Reward", { Title = def.Name .. " unlocked!", Emoji = def.Emoji })
+	markDirty(player)
+end)
+
+MarketplaceService.ProcessReceipt = function(receipt)
+	local player = Players:GetPlayerByUserId(receipt.PlayerId)
+	if not player then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	local data = DataService.Get(player)
+	if not data then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	if table.find(data.Purchases, receipt.PurchaseId) then
+		return Enum.ProductPurchaseDecision.PurchaseGranted
+	end
+	local def = productById[receipt.ProductId]
+	if not def then
+		warn("[Shop] Neznámý produkt " .. tostring(receipt.ProductId))
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+
+	if def.Key == "SkipRebirth" then
+		doRebirth(player, data)
+	else
+		local stats = getStats(player, data)
+		local amount = Config.EstimateEarnings(data.MaxZone, stats.Total, def.Minutes or 5)
+		addCoins(player, data, amount)
+		FxEvent:FireClient(player, "Reward", { Amount = amount, Title = def.Name .. "!", Emoji = def.Emoji })
+	end
+
+	table.insert(data.Purchases, receipt.PurchaseId)
+	while #data.Purchases > 50 do
+		table.remove(data.Purchases, 1)
+	end
+	markDirty(player)
+
+	if DataService.Save(player) or RunService:IsStudio() then
+		return Enum.ProductPurchaseDecision.PurchaseGranted
+	end
+	return Enum.ProductPurchaseDecision.NotProcessedYet
+end
+
+print("[MegaCoinSim] Server ready ✔")
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="RBX00000007"><Properties><string name="Name">World</string><ProtectedString name="Source"><![CDATA[-- ============================================================
+--  World – postaví celou mapu z kódu (nepotřebuješ nic modelovat)
+--  Terén se skutečnými texturami, syté barvy, plné (neprůhledné)
+--  materiály a světlo bez přesvícení.
+-- ============================================================
+
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CollectionService = game:GetService("CollectionService")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Format = require(ReplicatedStorage.Shared.Format)
+
+local World = {}
+
+local L, W = Config.ZoneLength, Config.ZoneWidth
+local FONT = Enum.Font.FredokaOne
+local M = Enum.Material
+
+local mapFolder, coinFolder, terrain
+World.Eggs = {}   -- [zone] = BasePart (vajíčko)
+World.Gates = {}  -- [zone] = Model
+World.CoinCount = {}
+
+-- ------------------------------------------------------------
+--  Pomocné funkce
+-- ------------------------------------------------------------
+local function make(className, props, parent)
+	local inst = Instance.new(className)
+	for k, v in pairs(props or {}) do
+		inst[k] = v
+	end
+	if parent then inst.Parent = parent end
+	return inst
+end
+
+local function part(props, parent)
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Material = M.SmoothPlastic
+	if props.Shape then p.Shape = props.Shape end
+	for k, v in pairs(props) do
+		if k ~= "Shape" then p[k] = v end
+	end
+	p.Parent = parent or mapFolder
+	return p
+end
+
+-- malé díly: bez stínů a kolizí (výkon)
+local function detail(props, parent)
+	props.CastShadow = false
+	if props.CanCollide == nil then props.CanCollide = false end
+	props.CanQuery = false
+	props.CanTouch = false
+	return part(props, parent)
+end
+
+local function shade(c, f)
+	return Color3.new(math.clamp(c.R * f, 0, 1), math.clamp(c.G * f, 0, 1), math.clamp(c.B * f, 0, 1))
+end
+
+local function vary(rng, c, amount)
+	return shade(c, 1 + rng:NextNumber(-amount, amount))
+end
+
+local function pick(rng, list)
+	return list[rng:NextInteger(1, #list)]
+end
+
+local function cyl(h, d)
+	-- válec postavený na výšku (osa X -> svisle)
+	return Vector3.new(h, d, d), CFrame.Angles(0, 0, math.pi / 2)
+end
+
+function World.ZoneCenterX(i)
+	return (i - 1) * L
+end
+
+function World.ZoneOfX(x)
+	return math.clamp(math.floor((x + L / 2) / L) + 1, 1, #Config.Zones)
+end
+
+local function eggPosition(i)
+	return Vector3.new(World.ZoneCenterX(i) - L / 2 + 38, 0, -46)
+end
+
+local function strokeText(props, parent)
+	local t = make("TextLabel", {
+		BackgroundTransparency = 1,
+		Font = FONT,
+		TextColor3 = Color3.new(1, 1, 1),
+		TextScaled = true,
+	}, parent)
+	for k, v in pairs(props) do t[k] = v end
+	make("UIStroke", { Thickness = 3, Color = Color3.fromRGB(28, 18, 48) }, t)
+	return t
+end
+
+-- gradient ve stejném odstínu (žádné vybělení)
+local function hueGradient(parent, color, rotation)
+	return make("UIGradient", {
+		Rotation = rotation or 90,
+		Color = ColorSequence.new(color:Lerp(Color3.new(1, 1, 1), 0.18), shade(color, 0.72)),
+	}, parent)
+end
+
+-- ------------------------------------------------------------
+--  Osvětlení – syté, teplé, bez přepalů
+-- ------------------------------------------------------------
+function World.SetupLighting()
+	pcall(function() Lighting.Technology = Enum.Technology.Future end)
+	Lighting.ClockTime = 15.4
+	Lighting.GeographicLatitude = 32
+	Lighting.Brightness = 2.1
+	Lighting.ExposureCompensation = -0.2
+	Lighting.Ambient = Color3.fromRGB(62, 58, 78)
+	Lighting.OutdoorAmbient = Color3.fromRGB(122, 116, 138)
+	Lighting.ColorShift_Top = Color3.fromRGB(255, 236, 205)
+	Lighting.ColorShift_Bottom = Color3.fromRGB(0, 0, 0)
+	Lighting.EnvironmentDiffuseScale = 0.6
+	Lighting.EnvironmentSpecularScale = 0.7
+	Lighting.GlobalShadows = true
+	Lighting.ShadowSoftness = 0.2
+	Lighting.FogEnd = 100000
+
+	for _, c in ipairs(Lighting:GetChildren()) do
+		if c:IsA("PostEffect") or c:IsA("Atmosphere") or c:IsA("Sky") or c:IsA("Clouds") then c:Destroy() end
+	end
+	make("Atmosphere", {
+		Density = 0.24, Offset = 0.08, Color = Color3.fromRGB(176, 208, 255),
+		Decay = Color3.fromRGB(96, 118, 170), Glare = 0, Haze = 0.3,
+	}, Lighting)
+	make("Sky", { SunAngularSize = 11, MoonAngularSize = 9, StarCount = 3000 }, Lighting)
+	make("BloomEffect", { Name = "Bloom", Intensity = 0.3, Size = 18, Threshold = 2.2 }, Lighting)
+	make("ColorCorrectionEffect", { Name = "Grade", Saturation = 0.3, Contrast = 0.15, Brightness = 0, TintColor = Color3.fromRGB(255, 249, 242) }, Lighting)
+	make("SunRaysEffect", { Name = "SunRays", Intensity = 0.03, Spread = 0.6 }, Lighting)
+	make("BlurEffect", { Name = "UIBlur", Size = 0 }, Lighting)
+
+	local ws = workspace
+	pcall(function()
+		local clouds = Instance.new("Clouds")
+		clouds.Cover = 0.42
+		clouds.Density = 0.6
+		clouds.Color = Color3.fromRGB(255, 255, 255)
+		clouds.Parent = ws:FindFirstChildOfClass("Terrain")
+	end)
+end
+
+-- ------------------------------------------------------------
+--  Terén
+-- ------------------------------------------------------------
+local function setupTerrainColors()
+	if not terrain then return end
+	pcall(function() terrain.Decoration = true end)
+	for _, zone in ipairs(Config.Zones) do
+		terrain:SetMaterialColor(zone.Terrain, zone.Ground)
+		if zone.Patch ~= zone.Terrain then terrain:SetMaterialColor(zone.Patch, zone.PatchColor) end
+		terrain:SetMaterialColor(zone.Path, zone.PathColor)
+		terrain:SetMaterialColor(zone.Cliff, zone.CliffColor)
+	end
+	terrain:SetMaterialColor(M.Sand, Color3.fromRGB(240, 190, 92))
+	terrain:SetMaterialColor(M.Mud, Color3.fromRGB(96, 64, 40))
+	terrain.WaterColor = Color3.fromRGB(14, 150, 205)
+	terrain.WaterTransparency = 0.45
+	terrain.WaterWaveSize = 0.1
+	terrain.WaterWaveSpeed = 8
+	terrain.WaterReflectance = 0.35
+end
+
+local function buildZoneGround(i, zone, folder)
+	local cx = World.ZoneCenterX(i)
+	if terrain then
+		-- skalní základ, pláž/okraj, pak travnatý (texturovaný) povrch
+		terrain:FillBlock(CFrame.new(cx, -22, 0), Vector3.new(L, 28, W + 16), zone.Cliff)
+		terrain:FillBlock(CFrame.new(cx, -5, 0), Vector3.new(L, 6, W + 18), zone.Shore)
+		terrain:FillBlock(CFrame.new(cx, -4, 0), Vector3.new(L, 8, W), zone.Terrain)
+		-- cesta středem zóny
+		terrain:FillBlock(CFrame.new(cx, -2, 0), Vector3.new(L, 4, 12), zone.Path)
+		-- odbočka k vajíčku
+		local egg = eggPosition(i)
+		terrain:FillBlock(CFrame.new(egg.X, -2, egg.Z / 2), Vector3.new(10, 4, math.abs(egg.Z)), zone.Path)
+	else
+		part({ Name = "Ground", Size = Vector3.new(L, 8, W), Position = Vector3.new(cx, -4, 0), Color = zone.Ground, Material = zone.Material }, folder)
+		part({ Name = "Path", Size = Vector3.new(L, 0.2, 12), Position = Vector3.new(cx, 0.1, 0), Color = zone.PathColor, Material = M.Cobblestone }, folder)
+		part({ Name = "Cliff", Size = Vector3.new(L, 30, W + 4), Position = Vector3.new(cx, -23, 0), Color = zone.CliffColor, Material = M.Rock }, folder)
+	end
+	-- neviditelné zábrany na okrajích ostrova
+	for side = -1, 1, 2 do
+		part({ Name = "Barrier", Size = Vector3.new(L, 60, 2), Position = Vector3.new(cx, 30, side * (W / 2 + 1)), Transparency = 1, CanQuery = false, CanTouch = false }, folder)
+	end
+end
+
+-- ------------------------------------------------------------
+--  Dekorace – louka
+-- ------------------------------------------------------------
+local LEAF = { Color3.fromRGB(46, 140, 38), Color3.fromRGB(64, 166, 46), Color3.fromRGB(86, 186, 56), Color3.fromRGB(38, 118, 40), Color3.fromRGB(110, 196, 60) }
+local BARK = Color3.fromRGB(104, 66, 38)
+local FLOWERS = { Color3.fromRGB(232, 36, 62), Color3.fromRGB(255, 196, 0), Color3.fromRGB(150, 56, 230), Color3.fromRGB(255, 84, 160), Color3.fromRGB(255, 120, 20), Color3.fromRGB(40, 130, 255) }
+
+local function roundTree(pos, rng, parent)
+	local h = rng:NextNumber(8, 12)
+	local size, rot = cyl(h, rng:NextNumber(1.6, 2.2))
+	part({ Shape = Enum.PartType.Cylinder, Name = "Trunk", Size = size, CFrame = CFrame.new(pos + Vector3.new(0, h / 2, 0)) * rot, Color = vary(rng, BARK, 0.1), Material = M.Wood }, parent)
+	-- kořeny
+	for r = 0, 2 do
+		local a = r / 3 * math.pi * 2 + rng:NextNumber(0, 1)
+		detail({ Size = Vector3.new(0.9, 0.9, 3), CFrame = CFrame.new(pos + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, 1.4) * CFrame.Angles(-0.35, 0, 0),
+			Color = shade(BARK, 0.85), Material = M.Wood }, parent)
+	end
+	local base = rng:NextInteger(1, #LEAF)
+	local clusters = { { 0, 0, 0, 8.5 }, { 2.6, 1.2, 1, 6 }, { -2.4, 0.8, -1.4, 6.2 }, { 0.6, 3.4, -0.4, 5.8 }, { -0.8, 2.2, 2.2, 5 } }
+	for n, c in ipairs(clusters) do
+		local s = c[4] * rng:NextNumber(0.9, 1.15)
+		local col = LEAF[((base + n - 2) % #LEAF) + 1]
+		part({ Name = "Leaves", Shape = Enum.PartType.Ball, Size = Vector3.new(s, s, s), Position = pos + Vector3.new(c[1], h + c[2], c[3]),
+			Color = vary(rng, col, 0.06), Material = M.Grass, CastShadow = n <= 2 }, parent)
+	end
+end
+
+local function pineTree(pos, rng, parent)
+	local h = rng:NextNumber(10, 15)
+	local size, rot = cyl(h * 0.5, 1.4)
+	part({ Shape = Enum.PartType.Cylinder, Name = "Trunk", Size = size, CFrame = CFrame.new(pos + Vector3.new(0, h * 0.25, 0)) * rot, Color = shade(BARK, 0.9), Material = M.Wood }, parent)
+	local tiers = 4
+	local green = Color3.fromRGB(34, 112, 52)
+	for t = 1, tiers do
+		local w = 9 - t * 1.7
+		local y = h * 0.28 + (t - 1) * (h * 0.17)
+		part({ Name = "Needles", Size = Vector3.new(w, h * 0.16, w), CFrame = CFrame.new(pos + Vector3.new(0, y, 0)) * CFrame.Angles(0, math.rad(45) * t, 0),
+			Color = vary(rng, shade(green, 1 + t * 0.08), 0.05), Material = M.Grass, CastShadow = t <= 2 }, parent)
+	end
+	detail({ Size = Vector3.new(1.2, 1.6, 1.2), Position = pos + Vector3.new(0, h * 0.28 + tiers * h * 0.17, 0), Color = shade(green, 1.4), Material = M.Grass }, parent)
+end
+
+local function bush(pos, rng, parent)
+	local col = pick(rng, LEAF)
+	for n = 1, 3 do
+		local s = rng:NextNumber(2.4, 3.8)
+		detail({ Shape = Enum.PartType.Ball, Size = Vector3.new(s, s, s), Position = pos + Vector3.new(rng:NextNumber(-1.4, 1.4), s * 0.35, rng:NextNumber(-1.4, 1.4)),
+			Color = vary(rng, col, 0.08), Material = M.Grass, CanCollide = true }, parent)
+	end
+	if rng:NextNumber() < 0.5 then
+		local berry = pick(rng, FLOWERS)
+		for _ = 1, 4 do
+			detail({ Shape = Enum.PartType.Ball, Size = Vector3.new(0.5, 0.5, 0.5), Position = pos + Vector3.new(rng:NextNumber(-1.6, 1.6), rng:NextNumber(1.6, 2.6), rng:NextNumber(-1.6, 1.6)),
+				Color = berry, Material = M.SmoothPlastic }, parent)
+		end
+	end
+end
+
+local function flowerPatch(pos, rng, parent)
+	local col = pick(rng, FLOWERS)
+	for _ = 1, rng:NextInteger(4, 7) do
+		local p = pos + Vector3.new(rng:NextNumber(-2.2, 2.2), 0, rng:NextNumber(-2.2, 2.2))
+		local h = rng:NextNumber(0.9, 1.6)
+		detail({ Size = Vector3.new(0.22, h, 0.22), Position = p + Vector3.new(0, h / 2, 0), Color = Color3.fromRGB(52, 132, 40), Material = M.Grass }, parent)
+		detail({ Size = Vector3.new(0.9, 0.35, 0.9), CFrame = CFrame.new(p + Vector3.new(0, h, 0)) * CFrame.Angles(0, rng:NextNumber(0, 3), 0), Color = vary(rng, col, 0.08), Material = M.SmoothPlastic }, parent)
+	end
+end
+
+local function rockCluster(pos, rng, color, material, parent, scale)
+	scale = scale or 1
+	for n = 1, rng:NextInteger(2, 4) do
+		local s = rng:NextNumber(1.6, 4.2) * scale * (n == 1 and 1.3 or 0.8)
+		part({ Name = "Rock", Size = Vector3.new(s * rng:NextNumber(1, 1.5), s * rng:NextNumber(0.6, 1), s),
+			CFrame = CFrame.new(pos + Vector3.new(rng:NextNumber(-2, 2) * scale, s * 0.25, rng:NextNumber(-2, 2) * scale)) * CFrame.Angles(rng:NextNumber(-0.5, 0.5), rng:NextNumber(0, 6), rng:NextNumber(-0.5, 0.5)),
+			Color = vary(rng, color, 0.12), Material = material or M.Rock, CastShadow = n == 1 }, parent)
+	end
+end
+
+local function fenceLine(fromPos, toPos, parent)
+	local dir = toPos - fromPos
+	local len = dir.Magnitude
+	local count = math.floor(len / 7)
+	local wood = Color3.fromRGB(150, 98, 56)
+	for n = 0, count do
+		local p = fromPos + dir.Unit * (n * 7)
+		detail({ Name = "Post", Size = Vector3.new(0.8, 3.6, 0.8), Position = p + Vector3.new(0, 1.8, 0), Color = shade(wood, 0.85), Material = M.WoodPlanks, CanCollide = true }, parent)
+		if n < count then
+			local mid = p + dir.Unit * 3.5
+			for _, y in ipairs({ 1.4, 2.8 }) do
+				detail({ Name = "Rail", Size = Vector3.new(0.35, 0.5, 7), CFrame = CFrame.lookAt(mid + Vector3.new(0, y, 0), mid + Vector3.new(0, y, 0) + dir), Color = wood, Material = M.WoodPlanks }, parent)
+			end
+		end
+	end
+end
+
+-- ------------------------------------------------------------
+--  Dekorace – poušť
+-- ------------------------------------------------------------
+local function cactus(pos, rng, parent)
+	local h = rng:NextNumber(5, 9)
+	local green = vary(rng, Color3.fromRGB(56, 150, 56), 0.1)
+	local size, rot = cyl(h, 1.9)
+	part({ Shape = Enum.PartType.Cylinder, Size = size, CFrame = CFrame.new(pos + Vector3.new(0, h / 2, 0)) * rot, Color = green, Material = M.Grass }, parent)
+	detail({ Shape = Enum.PartType.Ball, Size = Vector3.new(1.9, 1.9, 1.9), Position = pos + Vector3.new(0, h, 0), Color = green, Material = M.Grass }, parent)
+	detail({ Shape = Enum.PartType.Ball, Size = Vector3.new(0.8, 0.8, 0.8), Position = pos + Vector3.new(0, h + 0.9, 0), Color = Color3.fromRGB(255, 70, 120), Material = M.SmoothPlastic }, parent)
+	for side = -1, 1, 2 do
+		if rng:NextNumber() < 0.8 then
+			local ah = rng:NextNumber(2, 3.5)
+			local y = rng:NextNumber(h * 0.35, h * 0.6)
+			detail({ Size = Vector3.new(2.2, 1.2, 1.2), Position = pos + Vector3.new(side * 1.5, y, 0), Color = green, Material = M.Grass }, parent)
+			local s2, r2 = cyl(ah, 1.2)
+			detail({ Shape = Enum.PartType.Cylinder, Size = s2, CFrame = CFrame.new(pos + Vector3.new(side * 2.4, y + ah / 2, 0)) * r2, Color = green, Material = M.Grass }, parent)
+		end
+	end
+end
+
+local function palm(pos, rng, parent)
+	local h = rng:NextNumber(10, 14)
+	local lean = rng:NextNumber(-0.3, 0.3)
+	local segments = 4
+	local prev = pos
+	for sgm = 1, segments do
+		local t = sgm / segments
+		local p = pos + Vector3.new(lean * h * t * t, h * t, 0)
+		local len = (p - prev).Magnitude
+		detail({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(len + 0.4, 1.5 - sgm * 0.12, 1.5 - sgm * 0.12), CFrame = CFrame.lookAt((prev + p) / 2, p) * CFrame.Angles(0, math.pi / 2, 0),
+			Color = (sgm % 2 == 0) and Color3.fromRGB(150, 104, 62) or Color3.fromRGB(128, 86, 52), Material = M.Wood, CanCollide = true }, parent)
+		prev = p
+	end
+	for n = 0, 6 do
+		local a = n / 7 * math.pi * 2
+		detail({ Size = Vector3.new(1.8, 0.3, 7), CFrame = CFrame.new(prev) * CFrame.Angles(0, a, 0) * CFrame.Angles(-0.4, 0, 0) * CFrame.new(0, 0, -3.3),
+			Color = vary(rng, Color3.fromRGB(56, 160, 50), 0.1), Material = M.Grass }, parent)
+	end
+	for n = 1, 3 do
+		detail({ Shape = Enum.PartType.Ball, Size = Vector3.new(0.9, 0.9, 0.9), Position = prev + Vector3.new(math.cos(n * 2) * 0.7, -0.6, math.sin(n * 2) * 0.7), Color = Color3.fromRGB(110, 70, 36), Material = M.Wood }, parent)
+	end
+end
+
+local function pyramid(pos, size, parent)
+	local tiers = 6
+	local stone = Color3.fromRGB(222, 170, 96)
+	for t = 0, tiers - 1 do
+		local w = size * (1 - t / tiers)
+		local h = size / tiers * 0.7
+		part({ Name = "Pyramid", Size = Vector3.new(w, h, w), Position = pos + Vector3.new(0, h * (t + 0.5), 0), Color = shade(stone, 1 - t * 0.03), Material = M.Sandstone, CastShadow = t < 3 }, parent)
+	end
+	part({ Size = Vector3.new(size * 0.12, size * 0.12, size * 0.12), Position = pos + Vector3.new(0, size / tiers * 0.7 * tiers + size * 0.05, 0), Color = Color3.fromRGB(255, 196, 30), Material = M.Foil }, parent)
+end
+
+local function ruin(pos, rng, parent)
+	local stone = Color3.fromRGB(214, 168, 112)
+	for n = 1, rng:NextInteger(2, 4) do
+		local h = rng:NextNumber(4, 10)
+		local p = pos + Vector3.new((n - 2) * 5, 0, rng:NextNumber(-1, 1))
+		local size, rot = cyl(h, 2.4)
+		part({ Shape = Enum.PartType.Cylinder, Name = "Column", Size = size, CFrame = CFrame.new(p + Vector3.new(0, h / 2, 0)) * rot, Color = vary(rng, stone, 0.06), Material = M.Sandstone }, parent)
+		detail({ Size = Vector3.new(3.2, 0.8, 3.2), Position = p + Vector3.new(0, 0.4, 0), Color = shade(stone, 0.9), Material = M.Sandstone }, parent)
+		if h > 7 then
+			detail({ Size = Vector3.new(3.2, 0.8, 3.2), Position = p + Vector3.new(0, h + 0.4, 0), Color = shade(stone, 0.9), Material = M.Sandstone }, parent)
+		end
+	end
+	local fallenSize, _ = cyl(7, 2.2)
+	part({ Shape = Enum.PartType.Cylinder, Name = "Fallen", Size = fallenSize, CFrame = CFrame.new(pos + Vector3.new(rng:NextNumber(-4, 4), 1.1, 5)) * CFrame.Angles(0, rng:NextNumber(0, 3), 0), Color = shade(stone, 0.95), Material = M.Sandstone }, parent)
+end
+
+-- ------------------------------------------------------------
+--  Dekorace – krystaly, vesmír
+-- ------------------------------------------------------------
+local function crystalCluster(pos, rng, color, parent, light)
+	for n = 1, rng:NextInteger(3, 5) do
+		local h = rng:NextNumber(3, 10) * (n == 1 and 1.3 or 1)
+		local w = rng:NextNumber(1.2, 2.4)
+		local tilt = n == 1 and 0 or 0.5
+		local cf = CFrame.new(pos) * CFrame.Angles(rng:NextNumber(-tilt, tilt), rng:NextNumber(0, 6), rng:NextNumber(-tilt, tilt))
+		local col = vary(rng, color, 0.12)
+		part({ Name = "Crystal", Size = Vector3.new(w, h, w), CFrame = cf * CFrame.new(0, h * 0.4, 0) * CFrame.Angles(0, math.rad(45), 0),
+			Color = col, Material = M.Glass, Transparency = 0, Reflectance = 0.2, CastShadow = n == 1 }, parent)
+		-- špička
+		detail({ Size = Vector3.new(w * 0.7, w * 0.7, w * 0.7), CFrame = cf * CFrame.new(0, h * 0.9, 0) * CFrame.Angles(math.rad(45), math.rad(45), 0),
+			Color = col:Lerp(Color3.new(1, 1, 1), 0.25), Material = M.Glass, Reflectance = 0.25 }, parent)
+	end
+	-- skalní podstavec
+	detail({ Size = Vector3.new(5, 1.4, 5), CFrame = CFrame.new(pos + Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, rng:NextNumber(0, 3), 0), Color = Color3.fromRGB(46, 48, 78), Material = M.Slate, CanCollide = true }, parent)
+	if light then
+		make("PointLight", { Color = color, Range = 14, Brightness = 0.8, Shadows = false },
+			detail({ Size = Vector3.new(0.4, 0.4, 0.4), Position = pos + Vector3.new(0, 4, 0), Transparency = 1 }, parent))
+	end
+end
+
+local function stalagmite(pos, rng, color, parent)
+	local h = rng:NextNumber(6, 14)
+	local tiers = 3
+	for t = 0, tiers - 1 do
+		local w = 3.4 * (1 - t / tiers) + 0.6
+		local th = h / tiers
+		part({ Name = "Stalagmite", Size = Vector3.new(w, th + 0.4, w), CFrame = CFrame.new(pos + Vector3.new(0, th * (t + 0.5), 0)) * CFrame.Angles(0, t * 0.7, 0),
+			Color = vary(rng, color, 0.08), Material = M.Slate, CastShadow = t == 0 }, parent)
+	end
+end
+
+local PLANETS = { Color3.fromRGB(255, 84, 150), Color3.fromRGB(40, 170, 255), Color3.fromRGB(255, 170, 30), Color3.fromRGB(150, 70, 255), Color3.fromRGB(60, 220, 150) }
+
+local function planet(pos, rng, parent)
+	local s = rng:NextNumber(7, 16)
+	local c = pick(rng, PLANETS)
+	local p = part({ Name = "Planet", Shape = Enum.PartType.Ball, Size = Vector3.new(s, s, s), Position = pos, Color = c, Material = M.SmoothPlastic, CanCollide = false, CastShadow = false }, parent)
+	CollectionService:AddTag(p, "Float")
+	-- pruh
+	local band = detail({ Size = Vector3.new(s * 1.01, s * 0.22, s * 1.01), Position = pos, Color = shade(c, 0.7), Material = M.SmoothPlastic }, parent)
+	make("SpecialMesh", { MeshType = Enum.MeshType.Sphere }, band)
+	CollectionService:AddTag(band, "Float")
+	if rng:NextNumber() < 0.6 then
+		local ring = detail({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.4, s * 1.9, s * 1.9), CFrame = CFrame.new(pos) * CFrame.Angles(0.3, 0, 0.4),
+			Color = c:Lerp(Color3.new(1, 1, 1), 0.35), Material = M.Metal }, parent)
+		CollectionService:AddTag(ring, "Float")
+	end
+end
+
+local function floatingRock(pos, rng, parent)
+	local s = rng:NextNumber(5, 10)
+	local base = Color3.fromRGB(82, 46, 132)
+	local top = part({ Name = "FloatRock", Size = Vector3.new(s, s * 0.45, s), CFrame = CFrame.new(pos) * CFrame.Angles(0, rng:NextNumber(0, 3), 0), Color = vary(rng, base, 0.1), Material = M.Basalt, CastShadow = false }, parent)
+	CollectionService:AddTag(top, "Float")
+	local bottom = detail({ Size = Vector3.new(s * 0.6, s * 0.6, s * 0.6), CFrame = top.CFrame * CFrame.new(0, -s * 0.35, 0) * CFrame.Angles(math.rad(45), 0, math.rad(45)), Color = shade(base, 0.8), Material = M.Basalt }, parent)
+	CollectionService:AddTag(bottom, "Float")
+	local c = detail({ Size = Vector3.new(1, 2.6, 1), CFrame = top.CFrame * CFrame.new(rng:NextNumber(-1, 1), s * 0.22 + 1.2, 0) * CFrame.Angles(0, math.rad(45), 0.2),
+		Color = pick(rng, PLANETS), Material = M.Glass, Reflectance = 0.2 }, parent)
+	CollectionService:AddTag(c, "Float")
+end
+
+local function lamp(pos, color, parent)
+	detail({ Size = Vector3.new(0.7, 8, 0.7), Position = pos + Vector3.new(0, 4, 0), Color = Color3.fromRGB(46, 44, 60), Material = M.Metal, CanCollide = true }, parent)
+	detail({ Size = Vector3.new(1.6, 0.4, 1.6), Position = pos + Vector3.new(0, 8.1, 0), Color = Color3.fromRGB(46, 44, 60), Material = M.Metal }, parent)
+	local bulb = detail({ Shape = Enum.PartType.Ball, Size = Vector3.new(1.5, 1.5, 1.5), Position = pos + Vector3.new(0, 8.9, 0), Color = color, Material = M.Neon }, parent)
+	make("PointLight", { Color = color, Range = 16, Brightness = 0.7, Shadows = false }, bulb)
+end
+
+-- ------------------------------------------------------------
+--  Rozmístění dekorací v zóně
+-- ------------------------------------------------------------
+local function decorate(i, zone, rng, folder)
+	local cx = World.ZoneCenterX(i)
+	local egg = eggPosition(i)
+	local function edgePos(minZ)
+		minZ = minZ or 22
+		for _ = 1, 40 do
+			local x = cx + rng:NextNumber(-L / 2 + 8, L / 2 - 8)
+			local z = rng:NextNumber(-W / 2 + 6, W / 2 - 6)
+			local p = Vector3.new(x, 0, z)
+			if math.abs(z) > minZ and (p - egg).Magnitude > 22 and math.abs(x - (cx - L / 2)) > 12 and (i ~= 1 or (p - Vector3.new(-L / 2 + 24, 0, 0)).Magnitude > 26) then
+				return p
+			end
+		end
+		return Vector3.new(cx, 0, W / 2 - 6)
+	end
+	local function hill(material, count, rMin, rMax)
+		if not terrain then return end
+		for _ = 1, count do
+			local p = edgePos(W / 2 - 22)
+			local r = rng:NextNumber(rMin, rMax)
+			terrain:FillBall(Vector3.new(p.X, -r * 0.55, p.Z), r, material)
+		end
+	end
+	local function patches(material, count)
+		if not terrain then return end
+		for _ = 1, count do
+			local p = edgePos(16)
+			terrain:FillCylinder(CFrame.new(p.X, -1, p.Z), 2, rng:NextNumber(5, 10), material)
+		end
+	end
+
+	if i == 1 then
+		hill(zone.Patch, 8, 7, 12)
+		patches(zone.Patch, 10)
+		for n = 1, 22 do roundTree(edgePos(), rng, folder) if n % 3 == 0 then pineTree(edgePos(), rng, folder) end end
+		for _ = 1, 16 do bush(edgePos(12), rng, folder) end
+		for _ = 1, 22 do flowerPatch(edgePos(10), rng, folder) end
+		for _ = 1, 8 do rockCluster(edgePos(), rng, Color3.fromRGB(132, 128, 124), M.Rock, folder) end
+		-- ploty podél cesty
+		fenceLine(Vector3.new(cx - L / 2 + 50, 0, 9), Vector3.new(cx + L / 2 - 10, 0, 9), folder)
+		fenceLine(Vector3.new(cx - L / 2 + 50, 0, -9), Vector3.new(cx - 10, 0, -9), folder)
+		fenceLine(Vector3.new(cx + 10, 0, -9), Vector3.new(cx + L / 2 - 10, 0, -9), folder)
+	elseif i == 2 then
+		hill(M.Sand, 12, 8, 14)
+		pyramid(Vector3.new(cx + 40, 0, 50), 36, folder)
+		pyramid(Vector3.new(cx - 20, 0, 58), 22, folder)
+		for _ = 1, 3 do ruin(edgePos(), rng, folder) end
+		for _ = 1, 16 do cactus(edgePos(), rng, folder) end
+		for _ = 1, 8 do palm(edgePos(), rng, folder) end
+		for _ = 1, 12 do rockCluster(edgePos(), rng, Color3.fromRGB(196, 118, 62), M.Sandstone, folder, 1.4) end
+	elseif i == 3 then
+		patches(zone.Patch, 14)
+		hill(M.Rock, 8, 7, 12)
+		local cols = { Color3.fromRGB(20, 196, 255), Color3.fromRGB(150, 50, 255), Color3.fromRGB(0, 214, 170), Color3.fromRGB(255, 60, 200) }
+		for n = 1, 24 do crystalCluster(edgePos(), rng, pick(rng, cols), folder, n % 6 == 0) end
+		for _ = 1, 14 do stalagmite(edgePos(), rng, Color3.fromRGB(58, 60, 96), folder) end
+		for _ = 1, 10 do rockCluster(edgePos(), rng, Color3.fromRGB(64, 66, 102), M.Slate, folder, 1.6) end
+	else
+		patches(zone.Patch, 10)
+		hill(M.Basalt, 8, 7, 12)
+		local cols = { Color3.fromRGB(210, 60, 255), Color3.fromRGB(70, 110, 255), Color3.fromRGB(255, 70, 170) }
+		for n = 1, 16 do crystalCluster(edgePos(), rng, pick(rng, cols), folder, n % 5 == 0) end
+		for _ = 1, 8 do
+			planet(Vector3.new(cx + rng:NextNumber(-L / 2, L / 2), rng:NextNumber(45, 85), rng:NextNumber(-W / 2, W / 2)), rng, folder)
+		end
+		for _ = 1, 10 do
+			floatingRock(Vector3.new(cx + rng:NextNumber(-L / 2, L / 2), rng:NextNumber(16, 34), rng:NextNumber(-W / 2 + 10, W / 2 - 10)), rng, folder)
+		end
+		for _ = 1, 30 do
+			local p = detail({ Shape = Enum.PartType.Ball, Size = Vector3.new(0.6, 0.6, 0.6),
+				Position = Vector3.new(cx + rng:NextNumber(-L / 2, L / 2), rng:NextNumber(10, 44), rng:NextNumber(-W / 2, W / 2)),
+				Color = Color3.fromRGB(255, 236, 140), Material = M.Neon }, folder)
+			CollectionService:AddTag(p, "Float")
+		end
+	end
+	-- lampy podél cesty
+	local lampColor = (i == 1 or i == 2) and Color3.fromRGB(255, 196, 90) or zone.Accent
+	for n = 1, 3 do
+		lamp(Vector3.new(cx - L / 2 + n * (L / 4) + 6, 0, (n % 2 == 0) and 11 or -11), lampColor, folder)
+	end
+end
+
+-- ------------------------------------------------------------
+--  Vajíčko na podstavci s tabulkou šancí
+-- ------------------------------------------------------------
+local function buildEgg(i, zone, folder)
+	local pos = eggPosition(i)
+	local egg = zone.Egg
+	local model = make("Model", { Name = "EggStand" .. i }, folder)
+	local accent = zone.Accent
+	local stone = Color3.fromRGB(236, 232, 226)
+
+	local s1, r = cyl(1.6, 20)
+	part({ Shape = Enum.PartType.Cylinder, Size = s1, CFrame = CFrame.new(pos + Vector3.new(0, 0.6, 0)) * r, Color = shade(stone, 0.85), Material = M.Cobblestone }, model)
+	local s2 = cyl(1.4, 16)
+	part({ Shape = Enum.PartType.Cylinder, Size = s2, CFrame = CFrame.new(pos + Vector3.new(0, 1.9, 0)) * r, Color = stone, Material = M.Marble }, model)
+	local s3 = cyl(0.5, 16.6)
+	detail({ Shape = Enum.PartType.Cylinder, Size = s3, CFrame = CFrame.new(pos + Vector3.new(0, 2.4, 0)) * r, Color = accent, Material = M.SmoothPlastic }, model)
+	local s4 = cyl(2.2, 9)
+	part({ Shape = Enum.PartType.Cylinder, Size = s4, CFrame = CFrame.new(pos + Vector3.new(0, 3.6, 0)) * r, Color = shade(accent, 0.75), Material = M.Granite }, model)
+	local s5 = cyl(0.4, 10)
+	detail({ Shape = Enum.PartType.Cylinder, Size = s5, CFrame = CFrame.new(pos + Vector3.new(0, 4.8, 0)) * r, Color = Color3.fromRGB(255, 196, 30), Material = M.Foil }, model)
+	-- sloupky se zlatými koulemi
+	for n = 0, 3 do
+		local a = n / 4 * math.pi * 2 + math.pi / 4
+		local p = pos + Vector3.new(math.cos(a) * 8.6, 0, math.sin(a) * 8.6)
+		local ps = cyl(5, 1.2)
+		part({ Shape = Enum.PartType.Cylinder, Size = ps, CFrame = CFrame.new(p + Vector3.new(0, 4.6, 0)) * r, Color = stone, Material = M.Marble }, model)
+		detail({ Shape = Enum.PartType.Ball, Size = Vector3.new(1.8, 1.8, 1.8), Position = p + Vector3.new(0, 7.6, 0), Color = Color3.fromRGB(255, 196, 30), Material = M.Foil }, model)
+	end
+
+	local eggPart = part({ Name = "Egg", Size = Vector3.new(7, 9, 7), Position = pos + Vector3.new(0, 9.4, 0), Color = egg.Color, Material = M.SmoothPlastic, CanCollide = false, Reflectance = 0.05 }, model)
+	make("SpecialMesh", { MeshType = Enum.MeshType.Sphere }, eggPart)
+	make("PointLight", { Color = egg.Color, Range = 12, Brightness = 0.6, Shadows = false }, eggPart)
+	make("ParticleEmitter", { Rate = 3, Lifetime = NumberRange.new(1, 2), Speed = NumberRange.new(1, 2), SpreadAngle = Vector2.new(180, 180),
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.4), NumberSequenceKeypoint.new(1, 0) }), Color = ColorSequence.new(accent), LightEmission = 0.2 }, eggPart)
+	eggPart:SetAttribute("Zone", i)
+	eggPart:SetAttribute("Home", eggPart.CFrame)
+	CollectionService:AddTag(eggPart, "EggBob")
+
+	local prompt = make("ProximityPrompt", {
+		Name = "HatchPrompt", ActionText = "Hatch", ObjectText = egg.Name .. "  💰" .. Format.Short(egg.Price),
+		KeyboardKeyCode = Enum.KeyCode.E, HoldDuration = 0, MaxActivationDistance = 16, RequiresLineOfSight = false,
+	}, eggPart)
+	prompt:SetAttribute("Zone", i)
+
+	-- Tabulka s mazlíčky a šancemi (plné barvy)
+	local bb = make("BillboardGui", { Size = UDim2.new(16, 0, 9, 0), StudsOffset = Vector3.new(0, 10.5, 0), AlwaysOnTop = false, MaxDistance = 140, LightInfluence = 0 }, eggPart)
+	local panel = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = shade(accent, 0.45), BackgroundTransparency = 0 }, bb)
+	make("UICorner", { CornerRadius = UDim.new(0.08, 0) }, panel)
+	make("UIStroke", { Thickness = 4, Color = Color3.fromRGB(28, 18, 48), ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, panel)
+	hueGradient(panel, shade(accent, 0.55))
+	strokeText({ Text = egg.Name, Size = UDim2.fromScale(0.9, 0.2), Position = UDim2.fromScale(0.05, 0.03) }, panel)
+	strokeText({ Text = "💰 " .. Format.Short(egg.Price), TextColor3 = Color3.fromRGB(255, 214, 40), Size = UDim2.fromScale(0.6, 0.14), Position = UDim2.fromScale(0.2, 0.22) }, panel)
+	local row = make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(0.94, 0.56), Position = UDim2.fromScale(0.03, 0.4) }, panel)
+	make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0.015, 0) }, row)
+	local n = #egg.Pets
+	for idx, entry in ipairs(egg.Pets) do
+		local pet = Config.Pets[entry[1]]
+		local rar = Config.Rarities[pet.Rarity]
+		local card = make("Frame", { LayoutOrder = idx, Size = UDim2.fromScale(1 / n - 0.015, 1), BackgroundColor3 = rar.Color }, row)
+		make("UICorner", { CornerRadius = UDim.new(0.15, 0) }, card)
+		make("UIStroke", { Thickness = 2.5, Color = Color3.fromRGB(28, 18, 48), ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, card)
+		hueGradient(card, rar.Color)
+		make("TextLabel", { BackgroundTransparency = 1, Text = pet.Emoji, TextScaled = true, Size = UDim2.fromScale(0.9, 0.62), Position = UDim2.fromScale(0.05, 0.03), Font = FONT }, card)
+		strokeText({ Text = Format.Chance(entry[2]), Size = UDim2.fromScale(0.94, 0.3), Position = UDim2.fromScale(0.03, 0.66) }, card)
+	end
+
+	World.Eggs[i] = eggPart
+end
+
+-- ------------------------------------------------------------
+--  Brána do další zóny – kamenná hradba s obloukem
+-- ------------------------------------------------------------
+local function buildGate(i, zone, folder)
+	local gx = World.ZoneCenterX(i) - L / 2
+	local model = make("Model", { Name = "Gate" .. i }, folder)
+	model:SetAttribute("Zone", i)
+	local stone = Color3.fromRGB(150, 144, 140)
+	if i == 3 then stone = Color3.fromRGB(86, 90, 130) elseif i == 4 then stone = Color3.fromRGB(96, 70, 140) end
+	local opening = 26
+	local wallH = 14
+
+	-- hradba po obou stranách oblouku
+	local sideLen = (W - opening) / 2 - 6
+	for side = -1, 1, 2 do
+		local zc = side * (opening / 2 + 6 + sideLen / 2)
+		part({ Name = "Rampart", Size = Vector3.new(5, wallH, sideLen), Position = Vector3.new(gx, wallH / 2, zc), Color = stone, Material = M.Cobblestone }, model)
+		part({ Name = "Walkway", Size = Vector3.new(6, 1, sideLen), Position = Vector3.new(gx, wallH + 0.5, zc), Color = shade(stone, 0.85), Material = M.Slate }, model)
+		local count = math.floor(sideLen / 6)
+		for n = 0, count - 1 do
+			detail({ Name = "Merlon", Size = Vector3.new(6, 2.4, 3), Position = Vector3.new(gx, wallH + 2.2, zc - sideLen / 2 + 3 + n * 6), Color = shade(stone, 0.95), Material = M.Cobblestone }, model)
+		end
+		-- vlajka
+		local flagPos = Vector3.new(gx, wallH + 1, zc)
+		detail({ Size = Vector3.new(0.4, 9, 0.4), Position = flagPos + Vector3.new(0, 4.5, 0), Color = Color3.fromRGB(60, 50, 40), Material = M.Wood }, model)
+		detail({ Size = Vector3.new(0.2, 3, 5), Position = flagPos + Vector3.new(0, 7.4, 2.6), Color = zone.Accent, Material = M.Fabric }, model)
+	end
+	-- věže u oblouku
+	for side = -1, 1, 2 do
+		local z = side * (opening / 2 + 3)
+		part({ Name = "Tower", Size = Vector3.new(9, 26, 6), Position = Vector3.new(gx, 13, z), Color = shade(stone, 1.05), Material = M.Cobblestone }, model)
+		part({ Name = "TowerCap", Size = Vector3.new(10, 2, 7), Position = Vector3.new(gx, 27, z), Color = shade(stone, 0.8), Material = M.Slate }, model)
+		detail({ Name = "Gem", Size = Vector3.new(2.6, 2.6, 2.6), CFrame = CFrame.new(gx, 30, z) * CFrame.Angles(math.rad(45), 0, math.rad(45)), Color = zone.Accent, Material = M.Glass, Reflectance = 0.2 }, model)
+	end
+	-- oblouk nad průchodem
+	part({ Name = "Arch", Size = Vector3.new(7, 4, opening + 12), Position = Vector3.new(gx, 24, 0), Color = shade(stone, 0.95), Material = M.Cobblestone }, model)
+	detail({ Name = "ArchTrim", Size = Vector3.new(7.4, 1, opening + 12.4), Position = Vector3.new(gx, 22, 0), Color = zone.Accent, Material = M.SmoothPlastic }, model)
+
+	-- zavřená vrata (klient je skryje, když máš zónu odemčenou)
+	part({ Name = "Wall", Size = Vector3.new(1.6, 22, opening), Position = Vector3.new(gx, 11, 0), Color = shade(zone.Accent, 0.8), Material = M.Glass, Transparency = 0, Reflectance = 0.1, CanCollide = true }, model)
+
+	local anchor = part({ Name = "PromptAnchor", Size = Vector3.new(1, 1, 1), Position = Vector3.new(gx - 3, 4, 0), Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }, model)
+	local prompt = make("ProximityPrompt", {
+		Name = "UnlockPrompt", ActionText = "Unlock", ObjectText = zone.Name .. "  💰" .. Format.Short(zone.Price),
+		KeyboardKeyCode = Enum.KeyCode.E, HoldDuration = 0.3, MaxActivationDistance = 22, RequiresLineOfSight = false,
+	}, anchor)
+	prompt:SetAttribute("Zone", i)
+
+	local bb = make("BillboardGui", { Name = "Label", Size = UDim2.new(24, 0, 9, 0), StudsOffset = Vector3.new(-2, 12, 0), MaxDistance = 220, LightInfluence = 0 }, anchor)
+	local plate = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = shade(zone.Accent, 0.55), BackgroundTransparency = 0 }, bb)
+	make("UICorner", { CornerRadius = UDim.new(0.2, 0) }, plate)
+	make("UIStroke", { Thickness = 4, Color = Color3.fromRGB(28, 18, 48), ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, plate)
+	hueGradient(plate, shade(zone.Accent, 0.65))
+	strokeText({ Text = "🔒 " .. zone.Emoji .. " " .. zone.Name, Size = UDim2.fromScale(0.92, 0.48), Position = UDim2.fromScale(0.04, 0.06) }, plate)
+	strokeText({ Text = "💰 " .. Format.Short(zone.Price), TextColor3 = Color3.fromRGB(255, 214, 40), Size = UDim2.fromScale(0.7, 0.36), Position = UDim2.fromScale(0.15, 0.56) }, plate)
+
+	World.Gates[i] = model
+end
+
+-- ------------------------------------------------------------
+--  Mince
+-- ------------------------------------------------------------
+function World.SpawnCoin(i, rng)
+	local zone = Config.Zones[i]
+	local cx = World.ZoneCenterX(i)
+	local egg = eggPosition(i)
+	local x, z
+	for _ = 1, 20 do
+		x = cx + rng:NextNumber(-L / 2 + 10, L / 2 - 8)
+		z = rng:NextNumber(-W / 2 + 24, W / 2 - 24)
+		if (Vector3.new(x, 0, z) - egg).Magnitude > 14 then break end
+	end
+
+	local isChest = rng:NextNumber() < Config.ChestChance
+	local p
+	local flags = { CanCollide = false, CanTouch = false, CanQuery = false, CastShadow = false }
+	local function with(props)
+		for k, v in pairs(flags) do props[k] = v end
+		return props
+	end
+	if isChest then
+		p = part(with({ Name = "Chest", Size = Vector3.new(4, 2.6, 2.8), CFrame = CFrame.new(x, 1.3, z) * CFrame.Angles(0, rng:NextNumber(0, 6), 0),
+			Color = Color3.fromRGB(150, 86, 40), Material = M.WoodPlanks }), coinFolder)
+		p.CastShadow = true
+		local lid = part(with({ Name = "Lid", Size = Vector3.new(4.1, 0.9, 2.9), CFrame = p.CFrame * CFrame.new(0, 1.7, 0), Color = Color3.fromRGB(128, 72, 34), Material = M.WoodPlanks }), p)
+		lid.Name = "Lid"
+		local band = part(with({ Name = "Trim", Size = Vector3.new(4.25, 0.45, 3.05), CFrame = p.CFrame * CFrame.new(0, 1.15, 0), Color = Color3.fromRGB(255, 192, 24), Material = M.Foil }), p)
+		band.Name = "Trim"
+		part(with({ Name = "Lock", Size = Vector3.new(0.8, 1, 0.3), CFrame = p.CFrame * CFrame.new(0, 1, -1.5), Color = Color3.fromRGB(255, 192, 24), Material = M.Foil }), p)
+		make("Sparkles", { SparkleColor = Color3.fromRGB(255, 210, 70) }, p)
+		p:SetAttribute("Value", zone.CoinValue * Config.ChestMultiplier)
+		CollectionService:AddTag(p, "ChestBob")
+	elseif zone.Pickup == "Gem" then
+		p = part(with({ Name = "Gem", Size = Vector3.new(1.9, 1.9, 1.9), CFrame = CFrame.new(x, 2, z), Color = Color3.fromRGB(0, 190, 255),
+			Material = M.Glass, Transparency = 0, Reflectance = 0.25 }), coinFolder)
+		p:SetAttribute("Value", zone.CoinValue)
+		CollectionService:AddTag(p, "Spin")
+	elseif zone.Pickup == "Star" then
+		p = part(with({ Name = "Star", Shape = Enum.PartType.Ball, Size = Vector3.new(2.3, 2.3, 2.3), CFrame = CFrame.new(x, 2, z), Color = Color3.fromRGB(255, 70, 200),
+			Material = M.SmoothPlastic, Reflectance = 0.15 }), coinFolder)
+		p:SetAttribute("Value", zone.CoinValue)
+		CollectionService:AddTag(p, "Spin")
+	else
+		p = part(with({ Name = "Coin", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.55, 2.8, 2.8), CFrame = CFrame.new(x, 2, z), Color = Color3.fromRGB(255, 186, 18),
+			Material = M.Foil }), coinFolder)
+		p:SetAttribute("Value", zone.CoinValue)
+		CollectionService:AddTag(p, "Spin")
+	end
+	p:SetAttribute("Zone", i)
+	World.CoinCount[i] = (World.CoinCount[i] or 0) + 1
+	return p
+end
+
+function World.GetCoins()
+	return coinFolder:GetChildren()
+end
+
+-- ------------------------------------------------------------
+--  Spawn náměstí a nápis
+-- ------------------------------------------------------------
+local function buildSpawn()
+	local spawnPos = Vector3.new(-L / 2 + 24, 0, 0)
+	local plaza = make("Folder", { Name = "Spawn" }, mapFolder)
+	local r = select(2, cyl(1, 1))
+	local s1 = cyl(0.8, 32)
+	part({ Shape = Enum.PartType.Cylinder, Size = s1, CFrame = CFrame.new(spawnPos + Vector3.new(0, 0.2, 0)) * r, Color = Color3.fromRGB(160, 150, 140), Material = M.Cobblestone }, plaza)
+	local s2 = cyl(0.9, 22)
+	part({ Shape = Enum.PartType.Cylinder, Size = s2, CFrame = CFrame.new(spawnPos + Vector3.new(0, 0.3, 0)) * r, Color = Color3.fromRGB(240, 236, 228), Material = M.Marble }, plaza)
+	local s3 = cyl(0.95, 14)
+	part({ Shape = Enum.PartType.Cylinder, Size = s3, CFrame = CFrame.new(spawnPos + Vector3.new(0, 0.35, 0)) * r, Color = Color3.fromRGB(255, 186, 18), Material = M.Foil }, plaza)
+	local s4 = cyl(1, 11)
+	part({ Shape = Enum.PartType.Cylinder, Size = s4, CFrame = CFrame.new(spawnPos + Vector3.new(0, 0.4, 0)) * r, Color = Color3.fromRGB(230, 56, 80), Material = M.SmoothPlastic }, plaza)
+	for n = 0, 3 do
+		local a = n / 4 * math.pi * 2 + math.pi / 4
+		lamp(spawnPos + Vector3.new(math.cos(a) * 14, 0, math.sin(a) * 14), Color3.fromRGB(255, 196, 90), plaza)
+		bush(spawnPos + Vector3.new(math.cos(a + 0.4) * 17, 0, math.sin(a + 0.4) * 17), Random.new(n), plaza)
+	end
+
+	local spawn = make("SpawnLocation", { Name = "Spawn", Anchored = true, Size = Vector3.new(12, 1, 12), Position = spawnPos + Vector3.new(0, 0.3, 0),
+		Transparency = 1, CanCollide = false, Neutral = true, Duration = 0 }, mapFolder)
+	spawn.TopSurface = Enum.SurfaceType.Smooth
+	spawn.CFrame = CFrame.new(spawn.Position) * CFrame.Angles(0, -math.pi / 2, 0) -- hráč kouká směrem k zónám
+	local decal = spawn:FindFirstChildOfClass("Decal")
+	if decal then decal:Destroy() end
+
+	-- Velký nápis hry na dřevěné ceduli
+	local signCF = CFrame.lookAt(Vector3.new(-L / 2 + 62, 15, 52), Vector3.new(spawnPos.X, 15, spawnPos.Z))
+	local frame = part({ Name = "SignFrame", Size = Vector3.new(47, 17, 1.4), CFrame = signCF * CFrame.new(0, 0, 0.6), Color = Color3.fromRGB(120, 72, 36), Material = M.WoodPlanks }, plaza)
+	local sign = part({ Name = "Sign", Size = Vector3.new(44, 14, 1), CFrame = signCF, Color = Color3.fromRGB(255, 140, 30), Material = M.SmoothPlastic }, plaza)
+	for side = -1, 1, 2 do
+		part({ Size = Vector3.new(2.2, 24, 2.2), CFrame = signCF * CFrame.new(side * 22, -4, 1.2), Color = Color3.fromRGB(104, 62, 30), Material = M.Wood }, plaza)
+		detail({ Shape = Enum.PartType.Ball, Size = Vector3.new(3, 3, 3), CFrame = signCF * CFrame.new(side * 22, 9, 1.2), Color = Color3.fromRGB(255, 186, 18), Material = M.Foil }, plaza)
+	end
+	frame.CastShadow = true
+	local sg = make("SurfaceGui", { Face = Enum.NormalId.Front, CanvasSize = Vector2.new(880, 280), LightInfluence = 0.15 }, sign)
+	local bg = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(255, 120, 30) }, sg)
+	make("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 160, 30), Color3.fromRGB(226, 40, 96)) }, bg)
+	make("UIStroke", { Thickness = 14, Color = Color3.fromRGB(255, 200, 40), ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, bg)
+	local title = strokeText({ Text = Config.GameName, Size = UDim2.fromScale(0.92, 0.6), Position = UDim2.fromScale(0.04, 0.08) }, bg)
+	title:FindFirstChildOfClass("UIStroke").Thickness = 8
+	make("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(255, 220, 90)) }, title)
+	strokeText({ Text = "Collect coins • Hatch pets • Rebirth!", Size = UDim2.fromScale(0.8, 0.22), Position = UDim2.fromScale(0.1, 0.7), TextColor3 = Color3.fromRGB(255, 246, 214) }, bg)
+
+	return spawn
+end
+
+-- ------------------------------------------------------------
+--  Postavení celé mapy
+-- ------------------------------------------------------------
+function World.Build()
+	World.SetupLighting()
+
+	local old = workspace:FindFirstChild("Map")
+	if old then old:Destroy() end
+	local baseplate = workspace:FindFirstChild("Baseplate")
+	if baseplate then baseplate:Destroy() end
+
+	mapFolder = make("Folder", { Name = "Map" }, workspace)
+	coinFolder = make("Folder", { Name = "Coins" }, workspace)
+	terrain = workspace:FindFirstChildOfClass("Terrain")
+
+	local zoneCount = #Config.Zones
+	local totalLen = zoneCount * L
+	setupTerrainColors()
+
+	-- Moře okolo ostrovů
+	local seaCenter = CFrame.new(totalLen / 2 - L / 2, -10, 0)
+	if terrain then
+		terrain:FillBlock(seaCenter * CFrame.new(0, -12, 0), Vector3.new(totalLen + 700, 10, W + 700), M.Sand)
+		terrain:FillBlock(seaCenter, Vector3.new(totalLen + 700, 14, W + 700), Enum.Material.Water)
+	else
+		part({ Name = "Sea", Size = Vector3.new(totalLen + 700, 1, W + 700), CFrame = seaCenter * CFrame.new(0, 6, 0), Color = Color3.fromRGB(14, 150, 205), Material = M.SmoothPlastic, CanCollide = false })
+	end
+
+	for i, zone in ipairs(Config.Zones) do
+		local folder = make("Folder", { Name = "Zone" .. i }, mapFolder)
+		buildZoneGround(i, zone, folder)
+		decorate(i, zone, Random.new(1000 + i), folder)
+		buildEgg(i, zone, folder)
+		if i > 1 then buildGate(i, zone, folder) end
+	end
+	part({ Name = "EndBarrier", Size = Vector3.new(2, 60, W), Position = Vector3.new(-L / 2 - 1, 30, 0), Transparency = 1, CanQuery = false, CanTouch = false })
+	part({ Name = "EndBarrier", Size = Vector3.new(2, 60, W), Position = Vector3.new(totalLen - L / 2 + 1, 30, 0), Transparency = 1, CanQuery = false, CanTouch = false })
+
+	local spawn = buildSpawn()
+
+	-- Malé ostrůvky s palmami
+	local rng = Random.new(77)
+	local islands = make("Folder", { Name = "Islands" }, mapFolder)
+	for _ = 1, 10 do
+		local ix = rng:NextNumber(-L / 2 - 200, totalLen + 100)
+		local iz = (rng:NextNumber() < 0.5 and -1 or 1) * rng:NextNumber(W / 2 + 50, W / 2 + 240)
+		local s = rng:NextNumber(10, 20)
+		if terrain then
+			terrain:FillBall(Vector3.new(ix, -9, iz), s, M.Sand)
+			terrain:FillBall(Vector3.new(ix, -10, iz), s * 0.7, M.Grass)
+			palm(Vector3.new(ix, s - 9 - 1.5, iz), rng, islands)
+		else
+			part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(8, s * 2, s * 2), CFrame = CFrame.new(ix, -5, iz) * CFrame.Angles(0, 0, math.pi / 2), Color = Color3.fromRGB(240, 190, 92), Material = M.Sand }, islands)
+			palm(Vector3.new(ix, -1, iz), rng, islands)
+		end
+	end
+
+	-- Startovní mince
+	local coinRng = Random.new()
+	for i = 1, zoneCount do
+		World.CoinCount[i] = 0
+		for _ = 1, Config.CoinsPerZone do
+			World.SpawnCoin(i, coinRng)
+		end
+	end
+
+	return spawn
+end
+
+return World
+]]></ProtectedString></Properties></Item>
+</Item>
+</Item>
+<Item class="StarterPlayer" referent="RBX00000010"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX0000000F"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="Folder" referent="RBX0000000E"><Properties><string name="Name">Client</string></Properties><Item class="ModuleScript" referent="RBX0000000A"><Properties><string name="Name">Effects</string><ProtectedString name="Source"><![CDATA[-- ============================================================
+--  Effects – „juice“: létající mince, otevírání vajíček,
+--  konfety, bannery a oznámení. Tohle dělá hru zábavnou.
+-- ============================================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Format = require(ReplicatedStorage.Shared.Format)
+local UI = require(script.Parent.UI)
+
+local Effects = {}
+
+local App
+local toastHolder
+local overlay
+local hatchQueue = {}
+local hatching = false
+
+function Effects.Init(app)
+	App = app
+
+	toastHolder = UI.new("Frame", {
+		Name = "Toasts", BackgroundTransparency = 1, Size = UDim2.new(0, 520, 0, 300), Position = UDim2.new(0.5, 0, 0, 74),
+		AnchorPoint = Vector2.new(0.5, 0), ZIndex = 50, Parent = App.Root,
+	})
+	UI.new("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = toastHolder })
+
+	overlay = UI.new("Frame", { Name = "Overlay", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 80, Parent = App.Root })
+end
+
+-- ------------------------------------------------------------
+--  Oznámení
+-- ------------------------------------------------------------
+local toastOrder = 0
+function Effects.Notify(text, kind)
+	local color = UI.Colors.Blue
+	if kind == "error" then color = UI.Colors.Red
+	elseif kind == "success" then color = UI.Colors.Green
+	elseif kind == "gold" then color = UI.Colors.Gold end
+
+	toastOrder = toastOrder + 1
+	local holder = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, 480, 0, 50), LayoutOrder = toastOrder, Parent = toastHolder })
+	local panel = UI.Panel({ Color = color, Size = UDim2.fromScale(1, 1), Parent = holder, Corner = UDim.new(0, 16), StrokeSize = 4, Gloss = true })
+	local scale = UI.new("UIScale", { Scale = 0.3, Parent = panel })
+	UI.Text({ Text = text, Size = UDim2.new(1, -24, 0.68, 0), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), Parent = panel, MaxText = 28 })
+	UI.tween(scale, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
+	if kind == "error" then
+		App.Play("Error")
+		task.spawn(function()
+			for i = 1, 4 do
+				panel.Position = UDim2.fromOffset((i % 2 == 0) and 6 or -6, 0)
+				task.wait(0.04)
+			end
+			panel.Position = UDim2.new()
+		end)
+	end
+	task.delay(2.6, function()
+		local t = UI.tween(scale, 0.2, { Scale = 0 }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+		t.Completed:Wait()
+		holder:Destroy()
+	end)
+	local children = 0
+	for _, c in ipairs(toastHolder:GetChildren()) do
+		if c:IsA("Frame") then children = children + 1 end
+	end
+	if children > 4 then
+		for _, c in ipairs(toastHolder:GetChildren()) do
+			if c:IsA("Frame") then c:Destroy() break end
+		end
+	end
+end
+
+-- ------------------------------------------------------------
+--  Konfety
+-- ------------------------------------------------------------
+function Effects.Confetti(count)
+	local colors = { UI.Colors.Gold, UI.Colors.Pink, UI.Colors.Blue, UI.Colors.Green, UI.Colors.Purple, UI.Colors.Orange }
+	local scale = App.GetScale and App.GetScale() or 1
+	local size = App.Root.AbsoluteSize / scale
+	for _ = 1, count or 60 do
+		local w = math.random(8, 16)
+		local piece = UI.new("Frame", {
+			BackgroundColor3 = colors[math.random(1, #colors)], BorderSizePixel = 0, Size = UDim2.fromOffset(w, w * 0.6),
+			Position = UDim2.fromOffset(math.random(0, size.X), -20), Rotation = math.random(0, 360), ZIndex = 95, Parent = overlay,
+		})
+		UI.corner(piece, UDim.new(0, 3))
+		local time = math.random(18, 32) / 10
+		UI.tween(piece, time, {
+			Position = UDim2.fromOffset(piece.Position.X.Offset + math.random(-160, 160), size.Y + 40),
+			Rotation = piece.Rotation + math.random(-720, 720),
+		}, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		task.delay(time, function() piece:Destroy() end)
+	end
+end
+
+-- ------------------------------------------------------------
+--  Velký banner uprostřed (Level up, Rebirth, nová zóna…)
+-- ------------------------------------------------------------
+function Effects.Banner(title, subtitle, color, emoji)
+	color = color or UI.Colors.Gold
+	local holder = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(620, 170), Position = UDim2.fromScale(0.5, 0.3), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 90, Parent = overlay })
+	local scale = UI.new("UIScale", { Scale = 0, Parent = holder })
+	local rays = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(500, 500), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 90, Parent = holder })
+	for i = 1, 10 do
+		local r = UI.new("Frame", { BackgroundColor3 = color, BackgroundTransparency = 0.25, BorderSizePixel = 0, Size = UDim2.new(0, 34, 1, 0), Position = UDim2.fromScale(0.5, 0.5),
+			AnchorPoint = Vector2.new(0.5, 0.5), Rotation = i * 18, ZIndex = 90, Parent = rays })
+		UI.new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.2), NumberSequenceKeypoint.new(1, 1) }), Parent = r })
+	end
+	local t = UI.Text({ Text = (emoji and (emoji .. " ") or "") .. title, TextColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 0, 0.55, 0), ZIndex = 92, Stroke = 5, Parent = holder, MaxText = 72 })
+	UI.new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), color), Parent = t })
+	if subtitle then
+		UI.Text({ Text = subtitle, Size = UDim2.new(0.9, 0, 0.3, 0), Position = UDim2.fromScale(0.05, 0.6), ZIndex = 92, Stroke = 3.5, Parent = holder, MaxText = 40 })
+	end
+	UI.tween(scale, 0.45, { Scale = 1 }, Enum.EasingStyle.Back)
+	local spin = RunService.RenderStepped:Connect(function(dt)
+		rays.Rotation = rays.Rotation + dt * 30
+	end)
+	task.delay(2.4, function()
+		local tw = UI.tween(scale, 0.25, { Scale = 0 }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+		tw.Completed:Wait()
+		spin:Disconnect()
+		holder:Destroy()
+	end)
+end
+
+-- ------------------------------------------------------------
+--  Sebrané mince: „+123“ ve světě a mince létající do počítadla
+-- ------------------------------------------------------------
+local lastCoinSound = 0
+function Effects.CoinsCollected(list)
+	local camera = workspace.CurrentCamera
+	local target = App.CoinTarget and App.CoinTarget.AbsolutePosition + App.CoinTarget.AbsoluteSize / 2
+	for i, entry in ipairs(list) do
+		local pos, amount, isChest = entry[1], entry[2], entry[3]
+		if i <= 6 then
+			-- plovoucí číslo ve světě
+			local anchor = Instance.new("Part")
+			anchor.Anchored = true
+			anchor.CanCollide = false
+			anchor.CanQuery = false
+			anchor.CanTouch = false
+			anchor.Transparency = 1
+			anchor.Size = Vector3.new(0.2, 0.2, 0.2)
+			anchor.Position = pos
+			anchor.Parent = workspace.CurrentCamera
+			local bb = UI.new("BillboardGui", { Size = UDim2.fromOffset(isChest and 220 or 140, isChest and 70 or 46), StudsOffset = Vector3.new(0, 1, 0), AlwaysOnTop = true, Adornee = anchor, Parent = anchor })
+			local label = UI.Text({ Text = "+" .. Format.Short(amount), TextColor3 = isChest and UI.Colors.Gold or Color3.fromRGB(255, 240, 130), Size = UDim2.fromScale(1, 1), Stroke = 3, Parent = bb })
+			UI.tween(bb, 0.9, { StudsOffset = Vector3.new(0, 5, 0) }, Enum.EasingStyle.Quad)
+			task.delay(0.45, function()
+				UI.tween(label, 0.45, { TextTransparency = 1 })
+				local s = label:FindFirstChildOfClass("UIStroke")
+				if s then UI.tween(s, 0.45, { Transparency = 1 }) end
+			end)
+			task.delay(1, function() anchor:Destroy() end)
+
+			-- mince letící do HUD
+			if target and App.FxGui then
+				local screen, onScreen = camera:WorldToViewportPoint(pos)
+				if onScreen then
+					local flyer = UI.new("TextLabel", {
+						BackgroundTransparency = 1, Text = isChest and "💎" or "💰", TextScaled = true, Size = UDim2.fromOffset(34, 34),
+						Position = UDim2.fromOffset(screen.X, screen.Y), AnchorPoint = Vector2.new(0.5, 0.5), Parent = App.FxGui,
+					})
+					local mid = UDim2.fromOffset(screen.X + math.random(-60, 60), screen.Y - math.random(40, 110))
+					local up = UI.tween(flyer, 0.22, { Position = mid, Size = UDim2.fromOffset(44, 44) }, Enum.EasingStyle.Quad)
+					up.Completed:Connect(function()
+						local fly = UI.tween(flyer, 0.45, { Position = UDim2.fromOffset(target.X, target.Y), Size = UDim2.fromOffset(24, 24) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+						fly.Completed:Connect(function()
+							flyer:Destroy()
+							if App.BumpCoins then App.BumpCoins() end
+						end)
+					end)
+				end
+			end
+		end
+	end
+	if os.clock() - lastCoinSound > 0.06 then
+		lastCoinSound = os.clock()
+		App.Play("Coin", 0.9 + math.random() * 0.3)
+	end
+end
+
+-- ------------------------------------------------------------
+--  Líhnutí vajíčka
+-- ------------------------------------------------------------
+local function playHatch(info)
+	hatching = true
+	local pet = Config.Pets[info.Pet]
+	local rarity = Config.Rarities[pet.Rarity]
+	local zone = Config.Zones[info.Zone] or Config.Zones[1]
+	local eggColor = zone.Egg.Color
+
+	local layer = UI.new("Frame", { BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 85, Parent = overlay, Active = true })
+	UI.tween(layer, 0.25, { BackgroundTransparency = 0.45 })
+
+	-- vajíčko nakreslené z rámečků
+	local egg = UI.new("Frame", { BackgroundColor3 = eggColor, Size = UDim2.fromOffset(190, 240), Position = UDim2.fromScale(0.5, 1.4), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 86, Parent = layer })
+	UI.corner(egg, UDim.new(0.5, 0))
+	UI.stroke(egg, 6, UI.Colors.Ink, true)
+	UI.fill(egg, eggColor, 60)
+	local spots = { { 0.25, 0.3, 40 }, { 0.65, 0.22, 28 }, { 0.6, 0.6, 46 }, { 0.22, 0.68, 30 } }
+	for _, s in ipairs(spots) do
+		local spot = UI.new("Frame", { BackgroundColor3 = UI.darken(eggColor, 0.72), Size = UDim2.fromOffset(s[3], s[3]), Position = UDim2.fromScale(s[1], s[2]), ZIndex = 87, Parent = egg })
+		UI.corner(spot, UDim.new(1, 0))
+	end
+	local shine = UI.new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.75, Size = UDim2.fromOffset(28, 56), Position = UDim2.fromScale(0.2, 0.12), Rotation = 20, ZIndex = 88, Parent = egg })
+	UI.corner(shine, UDim.new(1, 0))
+
+	App.Play("Hatch")
+	local rise = UI.tween(egg, 0.45, { Position = UDim2.fromScale(0.5, 0.5) }, Enum.EasingStyle.Back)
+	rise.Completed:Wait()
+
+	-- třesení, čím dál rychlejší
+	local shakes = { 0.16, 0.14, 0.12, 0.1, 0.08, 0.07, 0.06, 0.05, 0.05, 0.04 }
+	for i, d in ipairs(shakes) do
+		local angle = (i % 2 == 0) and 16 or -16
+		UI.tween(egg, d, { Rotation = angle, Size = UDim2.fromOffset(190 + i * 4, 240 + i * 5) }, Enum.EasingStyle.Sine)
+		task.wait(d)
+	end
+
+	local flash = UI.new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0, Size = UDim2.fromScale(1, 1), ZIndex = 99, Parent = layer })
+	egg:Destroy()
+	UI.tween(flash, 0.5, { BackgroundTransparency = 1 })
+	App.Play("Success")
+
+	-- odhalení mazlíčka
+	local stage = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(600, 600), Position = UDim2.fromScale(0.5, 0.48), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 86, Parent = layer })
+	local rays = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 86, Parent = stage })
+	local rayColor = pet.Rarity == "Secret" and Color3.fromRGB(255, 255, 255) or rarity.Color
+	for i = 1, 12 do
+		local r = UI.new("Frame", { BackgroundColor3 = rayColor, BackgroundTransparency = 0.15, BorderSizePixel = 0, Size = UDim2.new(0, 46, 1, 0), Position = UDim2.fromScale(0.5, 0.5),
+			AnchorPoint = Vector2.new(0.5, 0.5), Rotation = i * 15, ZIndex = 86, Parent = rays })
+		UI.new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) }), Parent = r })
+	end
+	local glow = UI.new("Frame", { BackgroundColor3 = rayColor, BackgroundTransparency = 0, Size = UDim2.fromOffset(230, 230), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 87, Parent = stage })
+	UI.corner(glow, UDim.new(1, 0))
+	UI.fill(glow, rayColor)
+	UI.stroke(glow, 6, UI.Colors.Ink, true)
+	local ring = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -24, 1, -24), Position = UDim2.fromOffset(12, 12), ZIndex = 87, Parent = glow })
+	UI.corner(ring, UDim.new(1, 0))
+	UI.stroke(ring, 4, UI.lighten(rayColor, 0.35), true)
+
+	local petLabel = UI.new("TextLabel", { BackgroundTransparency = 1, Text = pet.Emoji, TextScaled = true, Size = UDim2.fromOffset(200, 200), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 88, Parent = stage })
+	local petScale = UI.new("UIScale", { Scale = 0, Parent = petLabel })
+	UI.tween(petScale, 0.55, { Scale = 1 }, Enum.EasingStyle.Back)
+
+	local rarityText = UI.Text({ Text = string.upper(pet.Rarity), TextColor3 = rarity.Color, Size = UDim2.fromOffset(500, 50), Position = UDim2.new(0.5, 0, 0.5, -170), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 90, Stroke = 4, Parent = stage, MaxText = 52 })
+	if pet.Rarity == "Secret" then
+		rarityText.TextColor3 = Color3.new(1, 1, 1)
+		UI.new("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 80, 80)), ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255, 230, 60)), ColorSequenceKeypoint.new(0.66, Color3.fromRGB(80, 220, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(220, 90, 255)) }), Parent = rarityText })
+	end
+	UI.Text({ Text = info.Pet, Size = UDim2.fromOffset(500, 56), Position = UDim2.new(0.5, 0, 0.5, 140), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 90, Stroke = 4, Parent = stage, MaxText = 56 })
+	UI.Text({ Text = "+" .. Format.Mult(pet.Bonus):sub(2) .. "x Coins", TextColor3 = UI.Colors.Gold, Size = UDim2.fromOffset(400, 38), Position = UDim2.new(0.5, 0, 0.5, 190), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 90, Stroke = 3, Parent = stage })
+	if info.New then
+		local newTag = UI.Panel({ Color = UI.Colors.Red, Size = UDim2.fromOffset(110, 44), Position = UDim2.new(0.5, 90, 0.5, -90), AnchorPoint = Vector2.new(0.5, 0.5), Parent = stage })
+		newTag.ZIndex = 91
+		newTag.Rotation = 14
+		UI.Text({ Text = "NEW!", Size = UDim2.fromScale(0.85, 0.75), Position = UDim2.fromScale(0.075, 0.125), ZIndex = 92, Parent = newTag })
+	end
+
+	local rarityIndex = table.find(Config.RarityOrder, pet.Rarity) or 1
+	if rarityIndex >= 4 then
+		Effects.Confetti(40 + rarityIndex * 15)
+	end
+
+	local spin = RunService.RenderStepped:Connect(function(dt)
+		rays.Rotation = rays.Rotation + dt * 40
+		petLabel.Rotation = math.sin(os.clock() * 3) * 6
+	end)
+
+	local closed = false
+	local function close()
+		if closed then return end
+		closed = true
+		local t = UI.tween(layer, 0.25, { BackgroundTransparency = 1 })
+		UI.tween(petScale, 0.2, { Scale = 0 }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+		stage.Visible = false
+		t.Completed:Wait()
+		spin:Disconnect()
+		layer:Destroy()
+		hatching = false
+		if #hatchQueue > 0 then
+			task.spawn(playHatch, table.remove(hatchQueue, 1))
+		end
+	end
+	task.wait(0.6)
+	local btn = UI.new("TextButton", { BackgroundTransparency = 1, Text = "", Size = UDim2.fromScale(1, 1), ZIndex = 100, Parent = layer })
+	btn.Activated:Connect(close)
+	task.delay(2.2, close)
+end
+
+function Effects.Hatch(info)
+	if hatching then
+		if #hatchQueue < 3 then table.insert(hatchQueue, info) end
+		return
+	end
+	task.spawn(playHatch, info)
+end
+
+return Effects
+]]></ProtectedString></Properties></Item>
+<Item class="LocalScript" referent="RBX0000000B"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- ============================================================
+--  MEGA COIN SIMULATOR – klient (HUD, mazlíčci, animace světa)
+-- ============================================================
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local CollectionService = game:GetService("CollectionService")
+local Lighting = game:GetService("Lighting")
+local SoundService = game:GetService("SoundService")
+local StarterGui = game:GetService("StarterGui")
+local HttpService = game:GetService("HttpService")
+local UserInputService = game:GetService("UserInputService")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Format = require(ReplicatedStorage.Shared:WaitForChild("Format"))
+local UI = require(script.Parent:WaitForChild("UI"))
+local Effects = require(script.Parent:WaitForChild("Effects"))
+local Windows = require(script.Parent:WaitForChild("Windows"))
+
+local player = Players.LocalPlayer
+local remotes = ReplicatedStorage:WaitForChild("Remotes")
+local StateEvent = remotes:WaitForChild("State")
+local FxEvent = remotes:WaitForChild("Fx")
+local RequestFn = remotes:WaitForChild("Request")
+
+pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false) end)
+
+-- ------------------------------------------------------------
+--  App – sdílený kontext pro všechny UI moduly
+-- ------------------------------------------------------------
+local App = { State = nil, ServerOffset = 0 }
+local stateListeners = {}
+
+function App.OnState(fn)
+	table.insert(stateListeners, fn)
+	if App.State then task.spawn(fn, App.State) end
+end
+
+function App.Request(action, a, b)
+	local ok, res = pcall(function()
+		return RequestFn:InvokeServer(action, a, b)
+	end)
+	if ok and type(res) == "table" then
+		if not res.ok and res.msg then
+			Effects.Notify(res.msg, "error")
+		end
+		return res.ok
+	end
+	return false
+end
+
+function App.Notify(text, kind)
+	Effects.Notify(text, kind)
+end
+
+local soundCache = {}
+function App.Play(name, pitch)
+	if App.State and App.State.Settings.Sounds == false then return end
+	local id = Config.Sounds[name]
+	if name == "Error" then id = Config.Sounds.Click end
+	if not id or id == "" then return end
+	local s = soundCache[name]
+	if not s then
+		s = Instance.new("Sound")
+		s.SoundId = id
+		s.Volume = name == "Coin" and 0.25 or 0.5
+		s.Parent = SoundService
+		soundCache[name] = s
+	end
+	s.PlaybackSpeed = pitch or (name == "Error" and 0.6 or 1)
+	SoundService:PlayLocalSound(s)
+end
+UI.PlaySound = App.Play
+
+-- ------------------------------------------------------------
+--  Obrazovka + responzivní měřítko (mobil i PC)
+-- ------------------------------------------------------------
+local gui = UI.new("ScreenGui", { Name = "MegaUI", ResetOnSpawn = false, IgnoreGuiInset = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = player:WaitForChild("PlayerGui") })
+local root = UI.new("Frame", { Name = "Root", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = gui })
+local rootScale = UI.new("UIScale", { Parent = root })
+App.Root = root
+App.FxGui = UI.new("ScreenGui", { Name = "MegaFx", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 5, Parent = player.PlayerGui })
+
+local function rescale()
+	local vp = workspace.CurrentCamera.ViewportSize
+	local s = math.clamp(math.min(vp.X / 1280, vp.Y / 760), 0.5, 1.25)
+	rootScale.Scale = s
+	root.Size = UDim2.fromScale(1 / s, 1 / s)
+end
+function App.GetScale()
+	return rootScale.Scale
+end
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
+rescale()
+
+Effects.Init(App)
+
+-- ------------------------------------------------------------
+--  HUD – tlačítka vlevo
+-- ------------------------------------------------------------
+local windows -- vytvoří se níže
+local menu = UI.new("Frame", { Name = "Menu", BackgroundTransparency = 1, Size = UDim2.fromOffset(196, 316), Position = UDim2.new(0, 18, 0.5, -10), AnchorPoint = Vector2.new(0, 0.5), Parent = root })
+UI.new("UIGridLayout", { CellSize = UDim2.fromOffset(88, 88), CellPadding = UDim2.fromOffset(14, 20), SortOrder = Enum.SortOrder.LayoutOrder, Parent = menu })
+
+local menuDefs = {
+	{ "Shop", "🛒", Color3.fromRGB(236, 34, 64) },
+	{ "Pets", "🐾", Color3.fromRGB(255, 118, 0) },
+	{ "Index", "📖", Color3.fromRGB(22, 118, 255) },
+	{ "Rebirth", "🔁", Color3.fromRGB(30, 190, 52) },
+	{ "Upgrades", "⚡", Color3.fromRGB(140, 50, 255) },
+	{ "Daily", "🎁", Color3.fromRGB(240, 40, 150) },
+}
+local menuButtons = {}
+for i, d in ipairs(menuDefs) do
+	menuButtons[d[1]] = UI.SquareButton({
+		Name = d[1], Text = d[1], Emoji = d[2], Color = d[3], LayoutOrder = i, Parent = menu,
+		OnClick = function() windows[d[1]]:Toggle() end,
+	})
+end
+
+function App.SetDailyBadge(on)
+	menuButtons.Daily.Badge.Visible = on
+end
+
+-- Nastavení vpravo
+local settingsBtn = UI.SquareButton({ Name = "Settings", Text = "Settings", Emoji = "⚙️", Color = Color3.fromRGB(64, 96, 220), Parent = root,
+	OnClick = function() windows.Settings:Toggle() end })
+settingsBtn.Holder.Size = UDim2.fromOffset(76, 76)
+settingsBtn.Holder.Position = UDim2.new(1, -96, 0.5, -60)
+
+-- Aktivní boosty (ikonky gamepassů) vpravo pod nastavením
+local boosts = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(60, 260), Position = UDim2.new(1, -86, 0.5, 40), Parent = root })
+UI.new("UIListLayout", { Padding = UDim.new(0, 8), Parent = boosts })
+
+-- ------------------------------------------------------------
+--  HUD – mince a násobič vlevo dole
+-- ------------------------------------------------------------
+local wallet = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(340, 150), Position = UDim2.new(0, 18, 1, -18), AnchorPoint = Vector2.new(0, 1), Parent = root })
+
+local coinPill = UI.Panel({ Color = Color3.fromRGB(58, 36, 150), Size = UDim2.fromOffset(330, 66), Position = UDim2.fromOffset(0, 10), Parent = wallet, Corner = UDim.new(1, 0), StrokeSize = 5, Gloss = true })
+local coinScale = UI.new("UIScale", { Parent = coinPill })
+local coinIconBg = UI.Panel({ Color = UI.Colors.Gold, Size = UDim2.fromOffset(78, 78), Position = UDim2.fromOffset(-10, -6), Parent = coinPill, Corner = UDim.new(1, 0), StrokeSize = 5, Gloss = true })
+local coinIcon = UI.new("TextLabel", { BackgroundTransparency = 1, Text = "💰", TextScaled = true, Size = UDim2.fromScale(0.72, 0.72), Position = UDim2.fromScale(0.14, 0.12), Parent = coinIconBg })
+App.CoinTarget = coinIconBg
+local coinText = UI.Text({ Text = "0", TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 0.78, 0), Position = UDim2.new(0, 80, 0.11, 0), Stroke = 4, Parent = coinPill, MaxText = 46 })
+UI.new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 236, 90), Color3.fromRGB(255, 160, 0)), Parent = coinText })
+
+local multPill = UI.Panel({ Color = UI.Colors.Green, Size = UDim2.fromOffset(250, 34), Position = UDim2.fromOffset(40, 84), Parent = wallet, Corner = UDim.new(1, 0), StrokeSize = 4, Gloss = true })
+local multText = UI.Text({ Text = "", Size = UDim2.new(1, -20, 0.74, 0), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), Parent = multPill, MaxText = 22 })
+local friendText = UI.Text({ Text = "", TextColor3 = Color3.fromRGB(90, 255, 120), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(300, 22), Position = UDim2.fromOffset(46, 124), Parent = wallet, MaxText = 20, Stroke = 3 })
+
+local displayedCoins = 0
+function App.BumpCoins()
+	coinScale.Scale = 1.12
+	UI.tween(coinScale, 0.25, { Scale = 1 }, Enum.EasingStyle.Back)
+	coinIcon.Rotation = -20
+	UI.tween(coinIcon, 0.3, { Rotation = 0 }, Enum.EasingStyle.Back)
+end
+
+-- ------------------------------------------------------------
+--  HUD – level dole uprostřed
+-- ------------------------------------------------------------
+local levelHolder = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(420, 70), Position = UDim2.new(0.5, 0, 1, -20), AnchorPoint = Vector2.new(0.5, 1), Parent = root })
+local levelBadge = UI.Panel({ Color = UI.Colors.Blue, Size = UDim2.fromOffset(150, 34), Position = UDim2.new(0.5, 0, 0, 0), AnchorPoint = Vector2.new(0.5, 0), Parent = levelHolder, Corner = UDim.new(1, 0), StrokeSize = 4, Gloss = true })
+levelBadge.ZIndex = 3
+local levelText = UI.Text({ Text = "LEVEL 1", Size = UDim2.new(1, -16, 0.74, 0), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 4, Parent = levelBadge })
+local xpBar = UI.ProgressBar({ Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 38), Color = UI.Colors.Cyan, Parent = levelHolder })
+
+-- ------------------------------------------------------------
+--  Zóna – banner nahoře při vstupu
+-- ------------------------------------------------------------
+local zoneBanner = UI.Panel({ Color = UI.Colors.Panel, Size = UDim2.fromOffset(360, 56), Position = UDim2.new(0.5, 0, 0, -80), AnchorPoint = Vector2.new(0.5, 0), Parent = root, Corner = UDim.new(1, 0), StrokeSize = 5, Gloss = true })
+local zoneText = UI.Text({ Text = "", Size = UDim2.new(1, -30, 0.7, 0), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), Parent = zoneBanner, Stroke = 3 })
+local currentZone = 0
+local function showZone(i)
+	local zone = Config.Zones[i]
+	zoneText.Text = zone.Emoji .. " " .. zone.Name
+	UI.setColor(zoneBanner, UI.darken(zone.Accent, 0.8))
+	UI.tween(zoneBanner, 0.4, { Position = UDim2.new(0.5, 0, 0, 16) }, Enum.EasingStyle.Back)
+	task.delay(2.5, function()
+		if currentZone == i then
+			UI.tween(zoneBanner, 0.3, { Position = UDim2.new(0.5, 0, 0, -80) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		end
+	end)
+end
+
+windows = Windows.Build(App)
+
+-- Klávesové zkratky na PC
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed then return end
+	local map = { [Enum.KeyCode.F] = "Pets", [Enum.KeyCode.G] = "Shop", [Enum.KeyCode.R] = "Rebirth", [Enum.KeyCode.U] = "Upgrades" }
+	local name = map[input.KeyCode]
+	if name then windows[name]:Toggle() end
+	if input.KeyCode == Enum.KeyCode.Escape then UI.CloseAll() end
+end)
+
+-- ------------------------------------------------------------
+--  Nastavení (lokální efekty)
+-- ------------------------------------------------------------
+local music
+local hidePlayers, hidePets = false, false
+
+function App.ApplySetting(key, value)
+	if key == "Music" then
+		if Config.MusicId ~= "" then
+			if not music then
+				music = Instance.new("Sound")
+				music.SoundId = Config.MusicId
+				music.Looped = true
+				music.Volume = 0.3
+				music.Parent = SoundService
+			end
+			if value then music:Play() else music:Stop() end
+		end
+	elseif key == "LowGraphics" then
+		for _, name in ipairs({ "Bloom", "SunRays" }) do
+			local e = Lighting:FindFirstChild(name)
+			if e then e.Enabled = not value end
+		end
+		local atm = Lighting:FindFirstChildOfClass("Atmosphere")
+		if atm then
+			if atm:GetAttribute("BaseDensity") == nil then atm:SetAttribute("BaseDensity", atm.Density) end
+			atm.Density = value and 0 or atm:GetAttribute("BaseDensity")
+		end
+		for _, d in ipairs(workspace:GetDescendants()) do
+			if d:IsA("ParticleEmitter") or d:IsA("Sparkles") then
+				d.Enabled = not value
+			elseif d:IsA("PointLight") then
+				d.Enabled = not value
+			end
+		end
+	elseif key == "HidePlayers" then
+		hidePlayers = value
+	elseif key == "HidePets" then
+		hidePets = value
+	end
+end
+
+local appliedSettings = {}
+
+-- ------------------------------------------------------------
+--  Brány zón – lokálně se otevřou, když je máš odemčené
+-- ------------------------------------------------------------
+local function updateGates(maxZone)
+	local map = workspace:FindFirstChild("Map")
+	if not map then return end
+	for i = 2, #Config.Zones do
+		local folder = map:FindFirstChild("Zone" .. i)
+		local gate = folder and folder:FindFirstChild("Gate" .. i)
+		if gate then
+			local open = i <= maxZone
+			local wall = gate:FindFirstChild("Wall")
+			if wall then
+				wall.CanCollide = not open
+				wall.Transparency = open and 1 or 0
+			end
+			local anchor = gate:FindFirstChild("PromptAnchor")
+			if anchor then
+				local prompt = anchor:FindFirstChildOfClass("ProximityPrompt")
+				if prompt then prompt.Enabled = not open end
+				local label = anchor:FindFirstChild("Label")
+				if label then label.Enabled = not open end
+			end
+		end
+	end
+end
+
+-- ------------------------------------------------------------
+--  Příjem stavu ze serveru
+-- ------------------------------------------------------------
+local lastMaxZone = nil
+StateEvent.OnClientEvent:Connect(function(state)
+	App.State = state
+	App.ServerOffset = state.ServerTime - os.time()
+
+	for key, value in pairs(state.Settings) do
+		if appliedSettings[key] ~= value then
+			appliedSettings[key] = value
+			App.ApplySetting(key, value)
+		end
+	end
+
+	multText.Text = "🔁 " .. state.Rebirths .. " Rebirths  •  " .. Format.Mult(state.Stats.Total) .. " Coins"
+	if state.Stats.FriendBoost > 0 then
+		friendText.Text = "👥 FRIEND BOOST: +" .. math.floor(state.Stats.FriendBoost * 100 + 0.5) .. "%"
+	else
+		friendText.Text = "👥 Play with friends: +10% each!"
+	end
+	levelText.Text = "LEVEL " .. state.Level
+	xpBar:Set(state.XP / state.Stats.XPNeeded, Format.Short(state.XP) .. " / " .. Format.Short(state.Stats.XPNeeded) .. " XP")
+
+	for _, c in ipairs(boosts:GetChildren()) do
+		if c:IsA("Frame") then c:Destroy() end
+	end
+	for _, pass in ipairs(Config.GamePasses) do
+		if state.Passes[pass.Key] then
+			local tile = UI.Panel({ Color = pass.Color, Size = UDim2.fromOffset(52, 52), Parent = boosts, Corner = UDim.new(0, 14), StrokeSize = 4, Gloss = true })
+			UI.new("TextLabel", { BackgroundTransparency = 1, Text = pass.Emoji, TextScaled = true, Size = UDim2.fromScale(0.76, 0.76), Position = UDim2.fromScale(0.12, 0.12), Parent = tile })
+		end
+	end
+
+	if lastMaxZone ~= state.MaxZone then
+		lastMaxZone = state.MaxZone
+		updateGates(state.MaxZone)
+	end
+
+	for _, fn in ipairs(stateListeners) do
+		task.spawn(fn, state)
+	end
+end)
+
+-- ------------------------------------------------------------
+--  Efekty ze serveru
+-- ------------------------------------------------------------
+FxEvent.OnClientEvent:Connect(function(kind, data)
+	if kind == "Coins" then
+		Effects.CoinsCollected(data)
+	elseif kind == "Hatch" then
+		UI.CloseAll()
+		Effects.Hatch(data)
+	elseif kind == "Notify" then
+		Effects.Notify(data.Text, data.Kind)
+	elseif kind == "LevelUp" then
+		App.Play("Success", 1.2)
+		Effects.Banner("LEVEL UP!", "You are now level " .. data.Level, UI.Colors.Blue, "⭐")
+	elseif kind == "ZoneUnlocked" then
+		local zone = Config.Zones[data.Zone]
+		App.Play("Success")
+		Effects.Confetti(90)
+		Effects.Banner(zone.Name .. " unlocked!", "Coins here are worth way more 💰", zone.Accent, zone.Emoji)
+	elseif kind == "Rebirth" then
+		App.Play("Success", 0.8)
+		Effects.Confetti(120)
+		UI.CloseAll()
+		Effects.Banner("REBIRTH!", "Coins forever " .. Format.Mult(data.Mult), UI.Colors.Green, "🔁")
+	elseif kind == "Reward" then
+		App.Play("Success")
+		Effects.Confetti(70)
+		local sub = data.Amount and ("+💰 " .. Format.Short(data.Amount)) or "Thank you for the support! ❤️"
+		Effects.Banner(data.Title or "Reward!", sub, UI.Colors.Gold, data.Emoji or "🎁")
+	end
+end)
+
+-- ------------------------------------------------------------
+--  Plynulé počítadlo mincí
+-- ------------------------------------------------------------
+RunService.RenderStepped:Connect(function(dt)
+	if not App.State then return end
+	local target = App.State.Coins
+	if math.abs(target - displayedCoins) < 1 then
+		displayedCoins = target
+	else
+		displayedCoins = displayedCoins + (target - displayedCoins) * math.min(1, dt * 10)
+	end
+	coinText.Text = Format.Commas(displayedCoins)
+end)
+
+-- ------------------------------------------------------------
+--  Animace světa: rotující mince, vznášející se vajíčka, planety
+-- ------------------------------------------------------------
+local spinBase = {}
+local function trackSpin(part)
+	spinBase[part] = { Pos = part.Position, Phase = math.random() * 6.28 }
+end
+for _, p in ipairs(CollectionService:GetTagged("Spin")) do trackSpin(p) end
+CollectionService:GetInstanceAddedSignal("Spin"):Connect(function(p)
+	trackSpin(p)
+	-- malé „vyskočení“ nové mince
+	local info = spinBase[p]
+	if info then info.Born = os.clock() end
+end)
+CollectionService:GetInstanceRemovedSignal("Spin"):Connect(function(p) spinBase[p] = nil end)
+
+local floatBase = {}
+for _, tag in ipairs({ "Float", "EggBob" }) do
+	for _, p in ipairs(CollectionService:GetTagged(tag)) do floatBase[p] = { CF = p.CFrame, Phase = math.random() * 6.28, Egg = tag == "EggBob" } end
+	CollectionService:GetInstanceAddedSignal(tag):Connect(function(p)
+		floatBase[p] = { CF = p.CFrame, Phase = math.random() * 6.28, Egg = tag == "EggBob" }
+	end)
+end
+
+RunService.RenderStepped:Connect(function()
+	local t = os.clock()
+	local camPos = workspace.CurrentCamera.CFrame.Position
+	for part, info in pairs(spinBase) do
+		if part.Parent then
+			local pos = info.Pos
+			if (pos - camPos).Magnitude < 220 then
+				local y = math.sin(t * 2 + info.Phase) * 0.35
+				local grow = 1
+				if info.Born then
+					grow = math.min(1, (t - info.Born) / 0.35)
+					if grow >= 1 then info.Born = nil end
+				end
+				local cf = CFrame.new(pos + Vector3.new(0, y + (1 - grow) * 3, 0)) * CFrame.Angles(0, t * 2.2 + info.Phase, 0)
+				if part.Name == "Gem" then
+					cf = cf * CFrame.Angles(math.rad(45), 0, math.rad(45))
+				end
+				part.CFrame = cf
+			end
+		else
+			spinBase[part] = nil
+		end
+	end
+	for part, info in pairs(floatBase) do
+		if part.Parent then
+			if info.Egg then
+				part.CFrame = info.CF * CFrame.new(0, math.sin(t * 1.5 + info.Phase) * 0.6, 0) * CFrame.Angles(0, math.sin(t * 0.8) * 0.3, math.sin(t * 2.3) * 0.05)
+			else
+				part.CFrame = info.CF * CFrame.new(0, math.sin(t * 0.6 + info.Phase) * 2, 0)
+			end
+		else
+			floatBase[part] = nil
+		end
+	end
+end)
+
+-- ------------------------------------------------------------
+--  Mazlíčci, kteří tě následují (vykreslení na klientovi = plynulé)
+-- ------------------------------------------------------------
+local petFolder = Instance.new("Folder")
+petFolder.Name = "LocalPets"
+petFolder.Parent = workspace
+
+local petModels = {} -- [player] = { list = {..}, key = string }
+
+local function makePet(name)
+	local def = Config.Pets[name]
+	if not def then return nil end
+	local rar = Config.Rarities[def.Rarity]
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Transparency = 1
+	p.Size = Vector3.new(1, 1, 1)
+	p.Parent = petFolder
+
+	local ring = Instance.new("Part")
+	ring.Name = "Ring"
+	ring.Shape = Enum.PartType.Cylinder
+	ring.Anchored = true
+	ring.CanCollide = false
+	ring.CanQuery = false
+	ring.CanTouch = false
+	ring.CastShadow = false
+	ring.Material = Enum.Material.SmoothPlastic
+	ring.Color = def.Rarity == "Secret" and Color3.fromRGB(30, 20, 50) or rar.Color
+	ring.Transparency = 0
+	ring.Size = Vector3.new(0.15, 2.6, 2.6)
+	ring.Parent = p
+
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.new(3.4, 0, 3.4, 0)
+	bb.LightInfluence = 0
+	bb.MaxDistance = 150
+	bb.Adornee = p
+	bb.Parent = p
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 1)
+	label.Text = def.Emoji
+	label.TextScaled = true
+	label.Parent = bb
+	return p
+end
+
+local function syncPets(plr)
+	local raw = plr:GetAttribute("Pets") or "[]"
+	local entry = petModels[plr]
+	local hidden = hidePets and plr ~= player
+	local key = raw .. (hidden and "#h" or "")
+	if entry and entry.key == key then return end
+	if entry then
+		for _, m in ipairs(entry.list) do m:Destroy() end
+	end
+	entry = { list = {}, key = key }
+	petModels[plr] = entry
+	if hidden then return end
+	local ok, names = pcall(function() return HttpService:JSONDecode(raw) end)
+	if not ok or type(names) ~= "table" then return end
+	for _, name in ipairs(names) do
+		local m = makePet(name)
+		if m then table.insert(entry.list, m) end
+	end
+end
+
+Players.PlayerRemoving:Connect(function(plr)
+	local entry = petModels[plr]
+	if entry then
+		for _, m in ipairs(entry.list) do m:Destroy() end
+	end
+	petModels[plr] = nil
+end)
+
+local lastHideApply = 0
+RunService.RenderStepped:Connect(function(dt)
+	local t = os.clock()
+	local alpha = 1 - math.exp(-dt * 9)
+	for _, plr in ipairs(Players:GetPlayers()) do
+		syncPets(plr)
+		local entry = petModels[plr]
+		local char = plr.Character
+		local rootPart = char and char:FindFirstChild("HumanoidRootPart")
+		if entry and rootPart then
+			local n = #entry.list
+			for i, pet in ipairs(entry.list) do
+				local angle = (i - (n + 1) / 2) * 0.55
+				local radius = 5 + math.floor((i - 1) / 5) * 2.5
+				local offset = CFrame.Angles(0, angle, 0) * CFrame.new(0, 0, radius)
+				local bob = math.abs(math.sin(t * 6 + i)) * 0.6
+				local flat = CFrame.new(rootPart.Position) * CFrame.Angles(0, select(2, rootPart.CFrame:ToEulerAnglesYXZ()), 0)
+				local goal = flat * offset * CFrame.new(0, -1 + bob, 0)
+				pet.CFrame = pet.CFrame:Lerp(goal, alpha)
+				local ring = pet:FindFirstChild("Ring")
+				if ring then
+					ring.CFrame = CFrame.new(pet.Position.X, rootPart.Position.Y - 2.85, pet.Position.Z) * CFrame.Angles(0, 0, math.pi / 2)
+				end
+			end
+		end
+	end
+
+	-- skrývání ostatních hráčů
+	if t - lastHideApply > 0.5 then
+		lastHideApply = t
+		for _, plr in ipairs(Players:GetPlayers()) do
+			if plr ~= player and plr.Character then
+				for _, d in ipairs(plr.Character:GetDescendants()) do
+					if d:IsA("BasePart") or d:IsA("Decal") then
+						d.LocalTransparencyModifier = hidePlayers and 1 or 0
+					end
+				end
+			end
+		end
+	end
+
+	-- v jaké jsem zóně?
+	local myChar = player.Character
+	local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+	if myRoot then
+		local L = Config.ZoneLength
+		local z = math.clamp(math.floor((myRoot.Position.X + L / 2) / L) + 1, 1, #Config.Zones)
+		if z ~= currentZone then
+			currentZone = z
+			showZone(z)
+		end
+	end
+end)
+
+print("[MegaCoinSim] Client ready ✔")
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="RBX0000000C"><Properties><string name="Name">UI</string><ProtectedString name="Source"><![CDATA[-- ============================================================
+--  UI knihovna – „simulator“ styl jako v top Roblox hrách
+--  plné syté barvy, tlusté tmavé obrysy, gradient v rámci
+--  jednoho odstínu (žádné vybělení), úzký lesk, odskakující animace
+-- ============================================================
+
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+
+local UI = {}
+
+UI.Font = Enum.Font.FredokaOne
+
+-- Sytá paleta – všechno plné, nic průhledné
+UI.Colors = {
+	Ink = Color3.fromRGB(26, 14, 54),        -- obrysy a stíny
+	Panel = Color3.fromRGB(64, 44, 156),     -- tmavě indigová
+	PanelLight = Color3.fromRGB(96, 72, 214),
+	White = Color3.fromRGB(255, 255, 255),
+	Gold = Color3.fromRGB(255, 192, 0),
+	Yellow = Color3.fromRGB(255, 214, 0),
+	Green = Color3.fromRGB(38, 204, 56),
+	Red = Color3.fromRGB(238, 38, 58),
+	Blue = Color3.fromRGB(24, 132, 255),
+	Cyan = Color3.fromRGB(0, 196, 232),
+	Purple = Color3.fromRGB(146, 56, 255),
+	Orange = Color3.fromRGB(255, 124, 0),
+	Pink = Color3.fromRGB(255, 50, 150),
+	Gray = Color3.fromRGB(112, 116, 142),
+}
+
+UI.PlaySound = function() end -- nastaví Main.client
+
+-- ------------------------------------------------------------
+--  Základ
+-- ------------------------------------------------------------
+function UI.new(className, props, children)
+	local inst = Instance.new(className)
+	local parent = nil
+	for k, v in pairs(props or {}) do
+		if k == "Parent" then
+			parent = v
+		else
+			inst[k] = v
+		end
+	end
+	for _, child in ipairs(children or {}) do
+		child.Parent = inst
+	end
+	if parent then inst.Parent = parent end
+	return inst
+end
+
+function UI.tween(inst, time, props, style, dir)
+	local t = TweenService:Create(inst, TweenInfo.new(time, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), props)
+	t:Play()
+	return t
+end
+
+-- Ztmavení se zachováním odstínu (a mírně vyšší sytostí)
+function UI.darken(c, f)
+	f = f or 0.6
+	local h, s, v = c:ToHSV()
+	return Color3.fromHSV(h, math.min(1, s * 1.06), v * f)
+end
+
+-- Zesvětlení se zachováním odstínu (nezbělá do šeda)
+function UI.lighten(c, f)
+	f = f or 0.35
+	local h, s, v = c:ToHSV()
+	local nv = math.min(1, v + (1 - v) * f + v * f * 0.5)
+	return Color3.fromHSV(h, s * (1 - f * 0.35), nv)
+end
+
+function UI.corner(parent, radius)
+	return UI.new("UICorner", { CornerRadius = radius or UDim.new(0, 14), Parent = parent })
+end
+
+function UI.stroke(parent, thickness, color, border)
+	return UI.new("UIStroke", {
+		Thickness = thickness or 3,
+		Color = color or UI.Colors.Ink,
+		ApplyStrokeMode = border and Enum.ApplyStrokeMode.Border or Enum.ApplyStrokeMode.Contextual,
+		LineJoinMode = Enum.LineJoinMode.Round,
+		Parent = parent,
+	})
+end
+
+-- Výplň plnou barvou: nahoře světlejší odstín, uprostřed barva, dole tmavší.
+-- Podklad je bílý a barvu nese gradient, takže výsledek je přesně ta barva.
+function UI.fill(frame, color, rotation)
+	frame.BackgroundColor3 = Color3.new(1, 1, 1)
+	frame.BackgroundTransparency = 0
+	local g = frame:FindFirstChild("Fill")
+	if not g then
+		g = UI.new("UIGradient", { Name = "Fill", Rotation = rotation or 90, Parent = frame })
+	end
+	g.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, UI.lighten(color, 0.22)),
+		ColorSequenceKeypoint.new(0.5, color),
+		ColorSequenceKeypoint.new(1, UI.darken(color, 0.72)),
+	})
+	frame:SetAttribute("FillColor", color)
+	return g
+end
+
+-- Změna barvy panelu / tlačítka vytvořeného přes UI.fill
+function UI.setColor(frame, color)
+	return UI.fill(frame, color)
+end
+
+-- Kompatibilita: obarví podle aktuální barvy pozadí
+function UI.shine(parent, color)
+	return UI.fill(parent, color or parent:GetAttribute("FillColor") or parent.BackgroundColor3)
+end
+
+-- Úzký lesklý proužek nahoře (max ~22 % bílé)
+function UI.gloss(parent, zindex)
+	local g = UI.new("Frame", {
+		Name = "Gloss", BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.78, BorderSizePixel = 0,
+		Size = UDim2.new(1, -14, 0.24, 0), Position = UDim2.new(0, 7, 0, 4), ZIndex = zindex or parent.ZIndex, Parent = parent,
+	})
+	UI.corner(g, UDim.new(1, 0))
+	return g
+end
+
+-- Textový štítek s tmavým obrysem (cartoon text)
+function UI.Text(props)
+	local t = UI.new("TextLabel", {
+		BackgroundTransparency = 1,
+		Font = UI.Font,
+		TextColor3 = UI.Colors.White,
+		TextScaled = true,
+		Text = "",
+	})
+	local strokeSize = props.Stroke or 3
+	for k, v in pairs(props) do
+		if k ~= "Parent" and k ~= "Stroke" and k ~= "MaxText" then t[k] = v end
+	end
+	if strokeSize > 0 then
+		UI.stroke(t, strokeSize, UI.Colors.Ink)
+	end
+	UI.new("UITextSizeConstraint", { MaxTextSize = props.MaxText or 60, Parent = t })
+	t.Parent = props.Parent
+	return t
+end
+
+-- Jemné diagonální proužky v TMAVŠÍM odstínu téže barvy (žádná bílá)
+function UI.pattern(parent, color)
+	local base = color or parent:GetAttribute("FillColor") or parent.BackgroundColor3
+	local f = UI.new("Frame", {
+		Name = "Pattern", BackgroundColor3 = UI.darken(base, 0.7), BorderSizePixel = 0, Size = UDim2.fromScale(1, 1),
+		ZIndex = parent.ZIndex, Parent = parent,
+	})
+	UI.corner(f, UDim.new(0, 16))
+	local kps = {}
+	local stripes = 11
+	for i = 0, stripes do
+		table.insert(kps, NumberSequenceKeypoint.new(i / stripes, (i % 2 == 0) and 0.72 or 1))
+	end
+	UI.new("UIGradient", { Rotation = 35, Transparency = NumberSequence.new(kps), Parent = f })
+	return f
+end
+
+-- ------------------------------------------------------------
+--  Tlačítko
+-- ------------------------------------------------------------
+-- opts: Text, Color, Size, Position, AnchorPoint, Parent, OnClick, TextColor, Corner, MaxText
+function UI.Button(opts)
+	local color = opts.Color or UI.Colors.Green
+	local holder = UI.new("Frame", {
+		Name = opts.Name or "Button",
+		BackgroundTransparency = 1,
+		Size = opts.Size or UDim2.fromOffset(160, 54),
+		Position = opts.Position or UDim2.new(),
+		AnchorPoint = opts.AnchorPoint or Vector2.new(),
+		LayoutOrder = opts.LayoutOrder or 0,
+		Parent = opts.Parent,
+	})
+	local scale = UI.new("UIScale", { Parent = holder })
+
+	local shadow = UI.new("Frame", {
+		Name = "Shadow", BackgroundColor3 = UI.darken(color, 0.42), Size = UDim2.new(1, 0, 1, 0), Position = UDim2.fromOffset(0, 6), Parent = holder,
+	})
+	UI.corner(shadow, opts.Corner)
+	UI.stroke(shadow, 4, UI.Colors.Ink, true)
+
+	local face = UI.new("TextButton", {
+		Name = "Face", AutoButtonColor = false, Text = "", Size = UDim2.fromScale(1, 1), Parent = holder,
+	})
+	UI.corner(face, opts.Corner)
+	UI.stroke(face, 4, UI.Colors.Ink, true)
+	UI.fill(face, color)
+	UI.gloss(face)
+
+	local label = UI.Text({
+		Name = "Label", Text = opts.Text or "", TextColor3 = opts.TextColor or UI.Colors.White,
+		Size = UDim2.new(1, -16, 0.7, 0), Position = UDim2.fromScale(0.5, 0.52), AnchorPoint = Vector2.new(0.5, 0.5), Parent = face,
+		MaxText = opts.MaxText or 34, Stroke = 3,
+	})
+
+	local obj = { Holder = holder, Face = face, Label = label, Color = color, Enabled = true }
+
+	local function paint(c)
+		UI.fill(face, c)
+		shadow.BackgroundColor3 = UI.darken(c, 0.42)
+	end
+	function obj:SetColor(c)
+		self.Color = c
+		paint(c)
+	end
+	function obj:SetText(t)
+		label.Text = t
+	end
+	function obj:SetEnabled(on)
+		self.Enabled = on
+		paint(on and self.Color or UI.Colors.Gray)
+	end
+
+	face.MouseEnter:Connect(function() UI.tween(scale, 0.12, { Scale = 1.06 }) end)
+	face.MouseLeave:Connect(function() UI.tween(scale, 0.12, { Scale = 1 }) end)
+	face.MouseButton1Down:Connect(function()
+		UI.tween(scale, 0.08, { Scale = 0.94 })
+		UI.tween(face, 0.08, { Position = UDim2.fromOffset(0, 4) })
+	end)
+	face.MouseButton1Up:Connect(function()
+		UI.tween(scale, 0.18, { Scale = 1 }, Enum.EasingStyle.Back)
+		UI.tween(face, 0.12, { Position = UDim2.fromOffset(0, 0) })
+	end)
+	face.Activated:Connect(function()
+		UI.PlaySound("Click")
+		if opts.OnClick then opts.OnClick(obj) end
+	end)
+
+	return obj
+end
+
+-- Čtvercové tlačítko v HUD (velký emoji + popisek přes spodní hranu)
+function UI.SquareButton(opts)
+	local color = opts.Color
+	local holder = UI.new("Frame", { Name = opts.Name, BackgroundTransparency = 1, LayoutOrder = opts.LayoutOrder or 0, Parent = opts.Parent })
+	local scale = UI.new("UIScale", { Parent = holder })
+	local shadow = UI.new("Frame", { BackgroundColor3 = UI.darken(color, 0.42), Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(0, 6), Parent = holder })
+	UI.corner(shadow, UDim.new(0, 18))
+	UI.stroke(shadow, 4.5, UI.Colors.Ink)
+	local face = UI.new("TextButton", { AutoButtonColor = false, Text = "", Size = UDim2.fromScale(1, 1), Parent = holder })
+	UI.corner(face, UDim.new(0, 18))
+	UI.stroke(face, 4.5, UI.Colors.Ink, true)
+	UI.fill(face, color)
+	-- vnitřní tmavší rámeček = hloubka
+	local inset = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -10, 1, -10), Position = UDim2.fromOffset(5, 5), Parent = face })
+	UI.corner(inset, UDim.new(0, 14))
+	UI.stroke(inset, 2.5, UI.darken(color, 0.62), true)
+	UI.gloss(face)
+	local icon = UI.new("TextLabel", {
+		BackgroundTransparency = 1, Text = opts.Emoji, TextScaled = true, Font = UI.Font,
+		Size = UDim2.fromScale(0.66, 0.66), Position = UDim2.fromScale(0.5, 0.42), AnchorPoint = Vector2.new(0.5, 0.5), Rotation = opts.Tilt or -6, Parent = face,
+	})
+	UI.Text({ Text = opts.Text, Size = UDim2.new(1.12, 0, 0.32, 0), Position = UDim2.new(0.5, 0, 1, -4), AnchorPoint = Vector2.new(0.5, 0.5), Stroke = 3.5, Parent = face, ZIndex = 3 })
+
+	local badge = UI.new("Frame", { Name = "Badge", Visible = false, Size = UDim2.fromOffset(28, 28), Position = UDim2.new(1, -16, 0, -12), ZIndex = 4, Parent = face })
+	UI.corner(badge, UDim.new(1, 0))
+	UI.stroke(badge, 3, UI.Colors.Ink, true)
+	UI.fill(badge, UI.Colors.Red)
+	UI.Text({ Text = "!", Size = UDim2.fromScale(0.8, 0.8), Position = UDim2.fromScale(0.1, 0.1), ZIndex = 5, Parent = badge, Stroke = 2 })
+
+	face.MouseEnter:Connect(function()
+		UI.tween(scale, 0.15, { Scale = 1.08 }, Enum.EasingStyle.Back)
+		UI.tween(icon, 0.15, { Rotation = 6 })
+	end)
+	face.MouseLeave:Connect(function()
+		UI.tween(scale, 0.15, { Scale = 1 })
+		UI.tween(icon, 0.15, { Rotation = opts.Tilt or -6 })
+	end)
+	face.MouseButton1Down:Connect(function() UI.tween(scale, 0.08, { Scale = 0.9 }) end)
+	face.MouseButton1Up:Connect(function() UI.tween(scale, 0.2, { Scale = 1 }, Enum.EasingStyle.Back) end)
+	face.Activated:Connect(function()
+		UI.PlaySound("Click")
+		if opts.OnClick then opts.OnClick() end
+	end)
+
+	-- jemné „dýchání“ ikony
+	task.spawn(function()
+		task.wait(math.random() * 1.2)
+		while holder.Parent do
+			UI.tween(icon, 1.2, { Size = UDim2.fromScale(0.7, 0.7) }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+			task.wait(1.2)
+			UI.tween(icon, 1.2, { Size = UDim2.fromScale(0.64, 0.64) }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+			task.wait(1.2)
+		end
+	end)
+
+	return { Holder = holder, Face = face, Badge = badge, Icon = icon }
+end
+
+-- ------------------------------------------------------------
+--  Panel (karta / box) – vždy plná barva
+-- ------------------------------------------------------------
+function UI.Panel(props)
+	local color = props.Color or UI.Colors.PanelLight
+	local f = UI.new("Frame", {
+		Name = props.Name or "Panel", BackgroundColor3 = color, Size = props.Size or UDim2.fromScale(1, 1), Position = props.Position or UDim2.new(),
+		AnchorPoint = props.AnchorPoint or Vector2.new(), LayoutOrder = props.LayoutOrder or 0, BackgroundTransparency = 0, Parent = props.Parent,
+	})
+	UI.corner(f, props.Corner or UDim.new(0, 14))
+	UI.stroke(f, props.StrokeSize or 3.5, props.StrokeColor or UI.Colors.Ink, true)
+	if props.Shine ~= false then
+		UI.fill(f, color)
+	else
+		f:SetAttribute("FillColor", color)
+	end
+	if props.Gloss then UI.gloss(f) end
+	return f
+end
+
+-- ------------------------------------------------------------
+--  Progress bar
+-- ------------------------------------------------------------
+function UI.ProgressBar(props)
+	local bg = UI.new("Frame", {
+		Name = "Bar", BackgroundColor3 = UI.Colors.Ink, Size = props.Size, Position = props.Position or UDim2.new(), AnchorPoint = props.AnchorPoint or Vector2.new(),
+		LayoutOrder = props.LayoutOrder or 0, Parent = props.Parent,
+	})
+	UI.corner(bg, UDim.new(1, 0))
+	UI.stroke(bg, 3.5, UI.Colors.Ink, true)
+	local track = UI.new("Frame", { BackgroundColor3 = Color3.fromRGB(48, 34, 92), Size = UDim2.new(1, -6, 1, -6), Position = UDim2.fromOffset(3, 3), Parent = bg })
+	UI.corner(track, UDim.new(1, 0))
+	local fill = UI.new("Frame", { Size = UDim2.fromScale(0, 1), Parent = track })
+	UI.corner(fill, UDim.new(1, 0))
+	UI.fill(fill, props.Color or UI.Colors.Green)
+	UI.gloss(fill)
+	local text = UI.Text({ Text = "", Size = UDim2.new(1, -12, 0.82, 0), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 3, Parent = bg, Stroke = 2.5 })
+
+	local obj = { Frame = bg, Fill = fill, Text = text }
+	function obj:Set(alpha, label)
+		alpha = math.clamp(alpha or 0, 0, 1)
+		UI.tween(fill, 0.3, { Size = UDim2.fromScale(math.max(alpha, 0.04), 1) })
+		fill.Visible = alpha > 0
+		if label then text.Text = label end
+	end
+	return obj
+end
+
+-- ------------------------------------------------------------
+--  Přepínač ON/OFF (Settings)
+-- ------------------------------------------------------------
+function UI.Toggle(props)
+	local rowColor = props.RowColor or UI.Colors.PanelLight
+	local row = UI.Panel({ Name = props.Name, Size = UDim2.new(1, -8, 0, 56), LayoutOrder = props.LayoutOrder, Color = rowColor, Parent = props.Parent })
+	local iconBg = UI.Panel({ Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(6, 6), Color = props.Color or UI.Colors.Blue, Parent = row, Corner = UDim.new(0, 12), Gloss = true })
+	UI.new("TextLabel", { BackgroundTransparency = 1, Text = props.Emoji, TextScaled = true, Size = UDim2.fromScale(0.72, 0.72), Position = UDim2.fromScale(0.14, 0.14), Parent = iconBg })
+	UI.Text({ Text = props.Text, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -180, 0, 30), Position = UDim2.new(0, 62, 0.5, -15), Parent = row })
+
+	local btn
+	btn = UI.Button({
+		Size = UDim2.fromOffset(100, 42), Position = UDim2.new(1, -110, 0.5, -24), Parent = row, Text = "ON", Color = UI.Colors.Green, MaxText = 26,
+		OnClick = function()
+			props.OnChange(not btn.Value)
+		end,
+	})
+	function btn:SetValue(v)
+		self.Value = v
+		self:SetText(v and "ON" or "OFF")
+		self:SetColor(v and UI.Colors.Green or UI.Colors.Red)
+	end
+	btn:SetValue(props.Value ~= false)
+	return btn
+end
+
+-- ------------------------------------------------------------
+--  Okno (Shop, Pets, Index…)
+-- ------------------------------------------------------------
+local openWindow = nil
+local blur = nil
+
+local function setBlur(size)
+	blur = blur or Lighting:FindFirstChild("UIBlur")
+	if blur then UI.tween(blur, 0.25, { Size = size }) end
+end
+
+-- opts: Title, Emoji, Color, Size (Vector2), Parent
+-- Vrací w s barvami: w.Color, w.Dark (podklad obsahu), w.Card (karty), w.CardLight
+function UI.Window(opts)
+	local color = opts.Color
+	local w = { IsOpen = false, OnOpen = nil }
+	w.Color = color
+	w.Dark = UI.darken(color, 0.5)
+	w.Card = UI.darken(color, 0.78)
+	w.CardLight = color
+
+	local root = UI.new("Frame", {
+		Name = opts.Title .. "Window", BackgroundTransparency = 1, Size = UDim2.fromOffset(opts.Size.X, opts.Size.Y),
+		Position = UDim2.fromScale(0.5, 0.52), AnchorPoint = Vector2.new(0.5, 0.5), Visible = false, ZIndex = 10, Parent = opts.Parent,
+	})
+	local scale = UI.new("UIScale", { Parent = root })
+
+	-- plný stín pod oknem
+	local shadow = UI.new("Frame", { BackgroundColor3 = UI.Colors.Ink, Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(0, 10), Parent = root })
+	UI.corner(shadow, UDim.new(0, 24))
+
+	-- rám okna v barvě okna
+	local body = UI.new("Frame", { Name = "Body", Size = UDim2.fromScale(1, 1), Parent = root })
+	UI.corner(body, UDim.new(0, 24))
+	UI.stroke(body, 6, UI.Colors.Ink, true)
+	UI.fill(body, color)
+	UI.gloss(body)
+
+	-- podklad obsahu: plný tmavší odstín + jemné tmavé proužky
+	local well = UI.new("Frame", { Name = "Well", BackgroundColor3 = w.Dark, Size = UDim2.new(1, -20, 1, -50), Position = UDim2.fromOffset(10, 40), Parent = body })
+	UI.corner(well, UDim.new(0, 18))
+	UI.stroke(well, 3.5, UI.Colors.Ink, true)
+	well:SetAttribute("FillColor", w.Dark)
+	UI.pattern(well, w.Dark)
+	local wellShade = UI.new("UIGradient", { Rotation = 90, Color = ColorSequence.new(UI.darken(Color3.new(1, 1, 1), 0.82), Color3.new(1, 1, 1)), Parent = well })
+	wellShade.Name = "Shade"
+
+	-- Stuha s nadpisem (s ocásky)
+	local ribbonWidth = math.max(230, #opts.Title * 26 + 96)
+	for side = -1, 1, 2 do
+		local tail = UI.new("Frame", {
+			BackgroundColor3 = UI.darken(color, 0.6), Size = UDim2.fromOffset(46, 44), Position = UDim2.new(0.5, side * (ribbonWidth / 2 + 4), 0, -14),
+			AnchorPoint = Vector2.new(0.5, 0), Rotation = side * 8, ZIndex = 11, Parent = root,
+		})
+		UI.corner(tail, UDim.new(0, 10))
+		UI.stroke(tail, 4, UI.Colors.Ink, true)
+	end
+	local ribbon = UI.new("Frame", {
+		Name = "Ribbon", Size = UDim2.new(0, ribbonWidth, 0, 60),
+		Position = UDim2.new(0.5, 0, 0, -28), AnchorPoint = Vector2.new(0.5, 0), ZIndex = 12, Parent = root,
+	})
+	UI.corner(ribbon, UDim.new(0, 18))
+	UI.stroke(ribbon, 5, UI.Colors.Ink, true)
+	UI.fill(ribbon, UI.lighten(color, 0.12))
+	UI.gloss(ribbon, 12)
+	UI.Text({ Text = string.upper(opts.Title), Size = UDim2.new(1, -74, 0.7, 0), Position = UDim2.new(0.5, 18, 0.52, 0), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 13, Stroke = 4, Parent = ribbon })
+
+	-- Velká ikona přesahující roh
+	local badge = UI.new("TextLabel", {
+		BackgroundTransparency = 1, Text = opts.Emoji, TextScaled = true, Font = UI.Font, Size = UDim2.fromOffset(86, 86),
+		Position = UDim2.new(0, -30, 0, -48), Rotation = -14, ZIndex = 14, Parent = root,
+	})
+
+	-- Zavírací X
+	UI.Button({
+		Name = "Close", Text = "X", Color = UI.Colors.Red, Size = UDim2.fromOffset(54, 54), Position = UDim2.new(1, -30, 0, -24), Parent = root,
+		Corner = UDim.new(0, 16), MaxText = 34,
+		OnClick = function() w:Close() end,
+	}).Holder.ZIndex = 14
+
+	local content = UI.new("Frame", { Name = "Content", BackgroundTransparency = 1, Size = UDim2.new(1, -40, 1, -64), Position = UDim2.fromOffset(20, 44), ZIndex = 11, Parent = root })
+
+	w.Root = root
+	w.Content = content
+	w.Body = body
+
+	function w:Open()
+		if openWindow and openWindow ~= w then
+			openWindow:Close(true)
+		end
+		openWindow = w
+		w.IsOpen = true
+		root.Visible = true
+		scale.Scale = 0.55
+		root.Rotation = -3
+		UI.tween(scale, 0.38, { Scale = 1 }, Enum.EasingStyle.Back)
+		UI.tween(root, 0.38, { Rotation = 0 }, Enum.EasingStyle.Back)
+		badge.Rotation = -40
+		UI.tween(badge, 0.6, { Rotation = -14 }, Enum.EasingStyle.Elastic)
+		setBlur(10)
+		UI.PlaySound("Click")
+		if w.OnOpen then w.OnOpen() end
+	end
+
+	function w:Close(instant)
+		if not w.IsOpen then return end
+		w.IsOpen = false
+		if openWindow == w then openWindow = nil end
+		if not instant then setBlur(0) end
+		if instant then
+			root.Visible = false
+			return
+		end
+		local t = UI.tween(scale, 0.14, { Scale = 0.7 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		t.Completed:Connect(function()
+			if not w.IsOpen then root.Visible = false end
+		end)
+	end
+
+	function w:Toggle()
+		if w.IsOpen then w:Close() else w:Open() end
+	end
+
+	return w
+end
+
+function UI.CloseAll()
+	if openWindow then openWindow:Close() end
+end
+
+-- Posuvný seznam s automatickou výškou
+function UI.Scroll(props)
+	local s = UI.new("ScrollingFrame", {
+		Name = props.Name or "Scroll", BackgroundTransparency = 1, BorderSizePixel = 0, Size = props.Size or UDim2.fromScale(1, 1), Position = props.Position or UDim2.new(),
+		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 9, ScrollBarImageColor3 = UI.Colors.Gold,
+		ScrollingDirection = Enum.ScrollingDirection.Y, ZIndex = 11, Parent = props.Parent,
+	})
+	UI.new("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 10), PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 14), Parent = s })
+	return s
+end
+
+return UI
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="RBX0000000D"><Properties><string name="Name">Windows</string><ProtectedString name="Source"><![CDATA[-- ============================================================
+--  Windows – Shop, Pets, Index, Rebirth, Upgrades, Daily, Settings
+-- ============================================================
+
+local Players = game:GetService("Players")
+local MarketplaceService = game:GetService("MarketplaceService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Format = require(ReplicatedStorage.Shared.Format)
+local UI = require(script.Parent.UI)
+
+local player = Players.LocalPlayer
+local Windows = {}
+local App
+
+local function sectionTitle(parent, text, order)
+	local holder = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 40), LayoutOrder = order, Parent = parent })
+	UI.Text({ Text = text, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 34), Position = UDim2.fromOffset(4, 3), Stroke = 3, Parent = holder, MaxText = 30 })
+	return holder
+end
+
+local function grid(parent, cell, order, padding)
+	local g = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = order, Parent = parent })
+	UI.new("UIGridLayout", { CellSize = cell, CellPadding = padding or UDim2.fromOffset(12, 14), SortOrder = Enum.SortOrder.LayoutOrder, Parent = g })
+	return g
+end
+
+local function list(parent, padding)
+	return UI.new("UIListLayout", { Padding = UDim.new(0, padding or 10), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center, Parent = parent })
+end
+
+local function iconTile(parent, emoji, color, size, pos)
+	local tile = UI.Panel({ Color = color, Size = size, Position = pos or UDim2.new(), Parent = parent, Corner = UDim.new(0, 12) })
+	UI.new("TextLabel", { BackgroundTransparency = 1, Text = emoji, TextScaled = true, Size = UDim2.fromScale(0.78, 0.78), Position = UDim2.fromScale(0.11, 0.11), Parent = tile })
+	return tile
+end
+
+-- ============================================================
+--  SHOP
+-- ============================================================
+local function buildShop()
+	local w = UI.Window({ Title = "Shop", Emoji = "🛒", Color = Color3.fromRGB(236, 34, 64), Size = Vector2.new(680, 470), Parent = App.Root })
+	local scroll = UI.Scroll({ Parent = w.Content })
+	list(scroll, 8)
+
+	sectionTitle(scroll, "⭐ GAMEPASSES – forever!", 1)
+	local passGrid = grid(scroll, UDim2.fromOffset(300, 126), 2)
+	local passButtons = {}
+	for i, pass in ipairs(Config.GamePasses) do
+		local card = UI.Panel({ Color = pass.Color, LayoutOrder = i, Parent = passGrid })
+		UI.pattern(card)
+		iconTile(card, pass.Emoji, UI.darken(pass.Color, 0.7), UDim2.fromOffset(84, 84), UDim2.fromOffset(12, 20))
+		UI.Text({ Text = pass.Name, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -116, 0, 30), Position = UDim2.fromOffset(106, 10), Parent = card, MaxText = 28 })
+		UI.Text({ Text = pass.Desc, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, Size = UDim2.new(1, -116, 0, 36), Position = UDim2.fromOffset(106, 42), Stroke = 1.5, Parent = card, MaxText = 16 })
+		passButtons[pass.Key] = UI.Button({
+			Text = "R$ " .. pass.Price, Color = UI.Colors.Green, Size = UDim2.fromOffset(150, 38), Position = UDim2.new(1, -162, 1, -50), Parent = card, MaxText = 24,
+			OnClick = function()
+				if App.State and App.State.Passes[pass.Key] then return end
+				if pass.Id == 0 then
+					App.Notify("Add the GamePass ID in Config.lua first!", "error")
+					return
+				end
+				MarketplaceService:PromptGamePassPurchase(player, pass.Id)
+			end,
+		})
+	end
+
+	sectionTitle(scroll, "💰 COINS & BOOSTS", 3)
+	local productGrid = grid(scroll, UDim2.fromOffset(196, 176), 4)
+	local amountLabels = {}
+	for i, product in ipairs(Config.Products) do
+		local card = UI.Panel({ Color = product.Color, LayoutOrder = i, Parent = productGrid })
+		UI.pattern(card)
+		UI.new("TextLabel", { BackgroundTransparency = 1, Text = product.Emoji, TextScaled = true, Size = UDim2.fromOffset(64, 64), Position = UDim2.new(0.5, 0, 0, 8), AnchorPoint = Vector2.new(0.5, 0), Parent = card })
+		UI.Text({ Text = product.Name, Size = UDim2.new(1, -16, 0, 26), Position = UDim2.fromOffset(8, 72), Parent = card, MaxText = 22 })
+		amountLabels[product.Key] = UI.Text({ Text = "", TextColor3 = Color3.fromRGB(255, 250, 200), Size = UDim2.new(1, -16, 0, 22), Position = UDim2.fromOffset(8, 98), Parent = card, MaxText = 20 })
+		UI.Button({
+			Text = "R$ " .. product.Price, Color = UI.Colors.Green, Size = UDim2.new(1, -24, 0, 38), Position = UDim2.new(0, 12, 1, -48), Parent = card, MaxText = 24,
+			OnClick = function()
+				if product.Id == 0 then
+					App.Notify("Add the Product ID in Config.lua first!", "error")
+					return
+				end
+				MarketplaceService:PromptProductPurchase(player, product.Id)
+			end,
+		})
+	end
+
+	App.OnState(function(state)
+		for key, btn in pairs(passButtons) do
+			if state.Passes[key] then
+				btn:SetText("OWNED ✔")
+				btn:SetColor(UI.Colors.Gray)
+			end
+		end
+		for _, product in ipairs(Config.Products) do
+			if product.Minutes then
+				amountLabels[product.Key].Text = "+💰 " .. Format.Short(Config.EstimateEarnings(state.MaxZone, state.Stats.Total, product.Minutes))
+			else
+				amountLabels[product.Key].Text = "Instant rebirth!"
+			end
+		end
+	end)
+	return w
+end
+
+-- ============================================================
+--  PETS
+-- ============================================================
+local function buildPets()
+	local w = UI.Window({ Title = "Pets", Emoji = "🐾", Color = Color3.fromRGB(255, 118, 0), Size = Vector2.new(700, 470), Parent = App.Root })
+	local selectedId = nil
+
+	local top = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 48), Parent = w.Content })
+	local equippedPill = UI.Panel({ Color = w.Card, Size = UDim2.fromOffset(170, 40), Position = UDim2.fromOffset(0, 4), Parent = top })
+	local equippedText = UI.Text({ Text = "", Size = UDim2.new(1, -16, 0.7, 0), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), Parent = equippedPill })
+	local storagePill = UI.Panel({ Color = w.Card, Size = UDim2.fromOffset(170, 40), Position = UDim2.fromOffset(180, 4), Parent = top })
+	local storageText = UI.Text({ Text = "", Size = UDim2.new(1, -16, 0.7, 0), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), Parent = storagePill })
+	local multPill = UI.Panel({ Color = w.Card, Size = UDim2.fromOffset(120, 40), Position = UDim2.fromOffset(360, 4), Parent = top })
+	local multText = UI.Text({ Text = "", TextColor3 = UI.Colors.Gold, Size = UDim2.new(1, -16, 0.7, 0), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), Parent = multPill })
+	UI.Button({ Text = "⭐ Equip Best", Color = UI.Colors.Green, Size = UDim2.fromOffset(160, 42), Position = UDim2.new(1, -164, 0, 2), Parent = top, MaxText = 24,
+		OnClick = function() App.Request("EquipBest") end })
+
+	local scroll = UI.Scroll({ Size = UDim2.new(1, -220, 1, -58), Position = UDim2.fromOffset(0, 56), Parent = w.Content })
+	local petGrid = UI.new("UIGridLayout", { CellSize = UDim2.fromOffset(94, 104), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder, Parent = scroll })
+
+	local empty = UI.Text({ Text = "No pets yet!\nHatch an egg 🥚", Visible = false, Size = UDim2.new(1, -220, 0, 80), Position = UDim2.fromOffset(0, 160), Parent = w.Content, MaxText = 30 })
+
+	-- info panel vpravo
+	local info = UI.Panel({ Color = w.Card, Size = UDim2.new(0, 206, 1, -58), Position = UDim2.new(1, -206, 0, 56), Parent = w.Content })
+	local infoEmoji = UI.new("TextLabel", { BackgroundTransparency = 1, Text = "❔", TextScaled = true, Size = UDim2.fromOffset(110, 110), Position = UDim2.new(0.5, 0, 0, 10), AnchorPoint = Vector2.new(0.5, 0), Parent = info })
+	local infoName = UI.Text({ Text = "Select a pet", Size = UDim2.new(1, -16, 0, 30), Position = UDim2.fromOffset(8, 124), Parent = info, MaxText = 26 })
+	local infoRarity = UI.Text({ Text = "", Size = UDim2.new(1, -16, 0, 24), Position = UDim2.fromOffset(8, 154), Parent = info, MaxText = 22 })
+	local infoBonus = UI.Text({ Text = "", TextColor3 = UI.Colors.Gold, Size = UDim2.new(1, -16, 0, 24), Position = UDim2.fromOffset(8, 180), Parent = info, MaxText = 22 })
+	local equipBtn = UI.Button({ Text = "Equip", Color = UI.Colors.Green, Size = UDim2.new(1, -24, 0, 42), Position = UDim2.new(0, 12, 1, -104), Parent = info,
+		OnClick = function(btn)
+			if not selectedId or not App.State then return end
+			for _, pet in ipairs(App.State.Pets) do
+				if pet.Id == selectedId then
+					App.Request(pet.Equipped and "Unequip" or "Equip", selectedId)
+				end
+			end
+		end })
+	local confirmDelete = false
+	local deleteBtn
+	deleteBtn = UI.Button({ Text = "🗑 Delete", Color = UI.Colors.Red, Size = UDim2.new(1, -24, 0, 42), Position = UDim2.new(0, 12, 1, -54), Parent = info,
+		OnClick = function()
+			if not selectedId then return end
+			if not confirmDelete then
+				confirmDelete = true
+				deleteBtn:SetText("Sure? Click!")
+				task.delay(2, function()
+					confirmDelete = false
+					deleteBtn:SetText("🗑 Delete")
+				end)
+				return
+			end
+			confirmDelete = false
+			deleteBtn:SetText("🗑 Delete")
+			App.Request("Delete", selectedId)
+			selectedId = nil
+		end })
+
+	local cards = {}
+
+	local function refreshInfo(state)
+		local found = nil
+		for _, pet in ipairs(state.Pets) do
+			if pet.Id == selectedId then found = pet end
+		end
+		equipBtn.Holder.Visible = found ~= nil
+		deleteBtn.Holder.Visible = found ~= nil
+		if not found then
+			infoEmoji.Text = "❔"
+			infoName.Text = "Select a pet"
+			infoRarity.Text = ""
+			infoBonus.Text = ""
+			return
+		end
+		local def = Config.Pets[found.Name]
+		local rar = Config.Rarities[def.Rarity]
+		infoEmoji.Text = def.Emoji
+		infoName.Text = found.Name
+		infoRarity.Text = def.Rarity
+		infoRarity.TextColor3 = def.Rarity == "Secret" and Color3.new(1, 1, 1) or rar.Color
+		infoBonus.Text = "+" .. Format.Mult(def.Bonus):sub(2) .. "x Coins"
+		equipBtn:SetText(found.Equipped and "Unequip" or "Equip")
+		equipBtn:SetColor(found.Equipped and UI.Colors.Orange or UI.Colors.Green)
+	end
+
+	local function rebuild(state)
+		for _, c in ipairs(cards) do c:Destroy() end
+		cards = {}
+		local pets = {}
+		for _, pet in ipairs(state.Pets) do table.insert(pets, pet) end
+		table.sort(pets, function(a, b)
+			if a.Equipped ~= b.Equipped then return a.Equipped end
+			return Config.Pets[a.Name].Bonus > Config.Pets[b.Name].Bonus
+		end)
+		for i, pet in ipairs(pets) do
+			local def = Config.Pets[pet.Name]
+			local rar = Config.Rarities[def.Rarity]
+			local card = UI.new("TextButton", { AutoButtonColor = false, Text = "", LayoutOrder = i, Parent = scroll })
+			UI.corner(card, UDim.new(0, 14))
+			local st = UI.stroke(card, pet.Id == selectedId and 5 or 3, pet.Id == selectedId and Color3.new(1, 1, 1) or UI.Colors.Ink, true)
+			UI.fill(card, rar.Color)
+			UI.gloss(card)
+			UI.new("TextLabel", { BackgroundTransparency = 1, Text = def.Emoji, TextScaled = true, Size = UDim2.fromScale(0.7, 0.62), Position = UDim2.fromScale(0.15, 0.06), Parent = card })
+			UI.Text({ Text = "+" .. Format.Short(def.Bonus) .. "x", Size = UDim2.new(1, -8, 0, 24), Position = UDim2.new(0, 4, 1, -30), Parent = card, MaxText = 20 })
+			if pet.Equipped then
+				local check = UI.Panel({ Color = UI.Colors.Green, Size = UDim2.fromOffset(28, 28), Position = UDim2.new(1, -22, 0, -6), Parent = card, Corner = UDim.new(1, 0) })
+				check.ZIndex = 5
+				UI.Text({ Text = "✔", Size = UDim2.fromScale(0.8, 0.8), Position = UDim2.fromScale(0.1, 0.1), ZIndex = 6, Parent = check, Stroke = 1.5 })
+			end
+			card.MouseEnter:Connect(function() UI.tween(st, 0.1, { Thickness = 5 }) end)
+			card.MouseLeave:Connect(function() if pet.Id ~= selectedId then UI.tween(st, 0.1, { Thickness = 3 }) end end)
+			card.Activated:Connect(function()
+				App.Play("Click")
+				selectedId = pet.Id
+				rebuild(App.State)
+			end)
+			table.insert(cards, card)
+		end
+		empty.Visible = #pets == 0
+		equippedText.Text = "🐾 " .. state.Stats.Equipped .. "/" .. state.Stats.EquipSlots .. " equipped"
+		storageText.Text = "🎒 " .. #state.Pets .. "/" .. Config.MaxPets
+		multText.Text = Format.Mult(state.Stats.PetMult)
+		refreshInfo(state)
+	end
+
+	-- překreslit jen když se mazlíčci opravdu změnili (ne při každé minci)
+	local lastKey = nil
+	local function petsKey(state)
+		local parts = { tostring(selectedId), tostring(state.Stats.EquipSlots) }
+		for _, pet in ipairs(state.Pets) do
+			table.insert(parts, pet.Id .. (pet.Equipped and "+" or "-"))
+		end
+		return table.concat(parts, ",")
+	end
+	App.OnState(function(state)
+		if not w.IsOpen then return end
+		local key = petsKey(state)
+		if key ~= lastKey then
+			lastKey = key
+			rebuild(state)
+		end
+	end)
+	w.OnOpen = function()
+		if App.State then
+			lastKey = petsKey(App.State)
+			rebuild(App.State)
+		end
+	end
+	return w
+end
+
+-- ============================================================
+--  INDEX
+-- ============================================================
+local function buildIndex()
+	local w = UI.Window({ Title = "Index", Emoji = "📖", Color = Color3.fromRGB(22, 118, 255), Size = Vector2.new(680, 470), Parent = App.Root })
+	local total = 0
+	for _ in pairs(Config.Pets) do total = total + 1 end
+
+	local bar = UI.ProgressBar({ Size = UDim2.new(1, -10, 0, 34), Position = UDim2.fromOffset(5, 4), Color = UI.Colors.Blue, Parent = w.Content })
+	local scroll = UI.Scroll({ Size = UDim2.new(1, 0, 1, -50), Position = UDim2.fromOffset(0, 48), Parent = w.Content })
+	list(scroll, 6)
+
+	local cells = {}
+	for z, zone in ipairs(Config.Zones) do
+		sectionTitle(scroll, zone.Emoji .. " " .. zone.Egg.Name, z * 2 - 1)
+		local g = grid(scroll, UDim2.fromOffset(110, 128), z * 2, UDim2.fromOffset(10, 10))
+		for i, entry in ipairs(zone.Egg.Pets) do
+			local name = entry[1]
+			local def = Config.Pets[name]
+			local rar = Config.Rarities[def.Rarity]
+			local card = UI.Panel({ Color = rar.Color, LayoutOrder = i, Parent = g, Gloss = true })
+			local stroke = card:FindFirstChildOfClass("UIStroke")
+			local emoji = UI.new("TextLabel", { BackgroundTransparency = 1, Text = def.Emoji, TextScaled = true, Size = UDim2.fromScale(0.66, 0.5), Position = UDim2.fromScale(0.17, 0.06), Parent = card })
+			local nameLabel = UI.Text({ Text = name, Size = UDim2.new(1, -10, 0, 22), Position = UDim2.new(0, 5, 0.58, 0), Parent = card, MaxText = 18 })
+			UI.Text({ Text = def.Rarity, TextColor3 = def.Rarity == "Secret" and Color3.new(1, 1, 1) or UI.lighten(rar.Color, 0.5), Size = UDim2.new(1, -10, 0, 18), Position = UDim2.new(0, 5, 0.78, 0), Parent = card, MaxText = 15, Stroke = 2 })
+			cells[name] = { Card = card, Emoji = emoji, Name = nameLabel, Def = def, Rar = rar, Stroke = stroke }
+		end
+	end
+
+	App.OnState(function(state)
+		local found = 0
+		for name, cell in pairs(cells) do
+			local known = state.Discovered[name] == true
+			if known then found = found + 1 end
+			cell.Emoji.Text = known and cell.Def.Emoji or "❓"
+			cell.Emoji.TextTransparency = known and 0 or 0.2
+			cell.Name.Text = known and name or "???"
+			UI.setColor(cell.Card, known and cell.Rar.Color or Color3.fromRGB(46, 36, 88))
+			if cell.Stroke then cell.Stroke.Color = known and UI.Colors.Ink or cell.Rar.Color end
+		end
+		bar:Set(found / total, "📖 Discovered " .. found .. " / " .. total)
+	end)
+	return w
+end
+
+-- ============================================================
+--  REBIRTH
+-- ============================================================
+local function buildRebirth()
+	local w = UI.Window({ Title = "Rebirth", Emoji = "🔁", Color = Color3.fromRGB(30, 190, 52), Size = Vector2.new(600, 420), Parent = App.Root })
+	local c = w.Content
+
+	local function box(x, title, color)
+		local b = UI.Panel({ Color = color, Size = UDim2.new(0.4, 0, 0, 130), Position = UDim2.new(x, 0, 0, 6), Parent = c })
+		UI.pattern(b)
+		UI.Text({ Text = title, Size = UDim2.new(1, -16, 0, 26), Position = UDim2.fromOffset(8, 10), Parent = b, MaxText = 22 })
+		local value = UI.Text({ Text = "x1", TextColor3 = UI.Colors.Gold, Size = UDim2.new(1, -16, 0, 50), Position = UDim2.fromOffset(8, 40), Stroke = 4, Parent = b, MaxText = 50 })
+		UI.Text({ Text = "COINS", Size = UDim2.new(1, -16, 0, 24), Position = UDim2.fromOffset(8, 92), Parent = b, MaxText = 22 })
+		return value
+	end
+	local current = box(0.02, "Current", w.Card)
+	local nextBox = box(0.58, "After Rebirth", UI.lighten(w.Color, 0.1))
+	UI.Text({ Text = "▶", TextColor3 = UI.Colors.Gold, Size = UDim2.fromOffset(70, 70), Position = UDim2.new(0.5, 0, 0, 72), AnchorPoint = Vector2.new(0.5, 0.5), Stroke = 4, Parent = c })
+
+	local req = UI.Text({ Text = "", Size = UDim2.new(1, -20, 0, 28), Position = UDim2.fromOffset(10, 148), Parent = c, MaxText = 26 })
+	local bar = UI.ProgressBar({ Size = UDim2.new(1, -40, 0, 34), Position = UDim2.fromOffset(20, 184), Color = UI.Colors.Gold, Parent = c })
+	UI.Text({ Text = "Resets coins & zones. You keep your pets!", TextColor3 = Color3.fromRGB(220, 255, 220), Size = UDim2.new(1, -20, 0, 20), Position = UDim2.fromOffset(10, 226), Stroke = 2, Parent = c, MaxText = 18 })
+
+	local rebirthBtn = UI.Button({ Text = "🔁 REBIRTH", Color = UI.Colors.Green, Size = UDim2.fromOffset(210, 60), Position = UDim2.new(0.5, -40, 1, -70), AnchorPoint = Vector2.new(1, 0), Parent = c,
+		OnClick = function(btn)
+			if btn.Enabled then App.Request("Rebirth") else App.Notify("Collect more coins first!", "error") end
+		end })
+	UI.Text({ Text = "OR", Size = UDim2.fromOffset(60, 30), Position = UDim2.new(0.5, 0, 1, -40), AnchorPoint = Vector2.new(0.5, 0.5), Stroke = 3, Parent = c })
+	local skip
+	for _, p in ipairs(Config.Products) do
+		if p.Key == "SkipRebirth" then skip = p end
+	end
+	UI.Button({ Text = "⏩ SKIP  R$ " .. (skip and skip.Price or 0), Color = UI.Colors.Purple, Size = UDim2.fromOffset(210, 60), Position = UDim2.new(0.5, 40, 1, -70), Parent = c,
+		OnClick = function()
+			if not skip or skip.Id == 0 then
+				App.Notify("Add the Skip Rebirth Product ID in Config.lua first!", "error")
+				return
+			end
+			MarketplaceService:PromptProductPurchase(player, skip.Id)
+		end })
+
+	App.OnState(function(state)
+		current.Text = Format.Mult(state.Stats.RebirthMult)
+		nextBox.Text = Format.Mult(state.Stats.NextRebirthMult)
+		req.Text = "Rebirth #" .. (state.Rebirths + 1) .. " • Need 💰 " .. Format.Short(state.Stats.RebirthCost)
+		bar:Set(state.Coins / state.Stats.RebirthCost, Format.Short(state.Coins) .. " / " .. Format.Short(state.Stats.RebirthCost))
+		rebirthBtn:SetEnabled(state.Coins >= state.Stats.RebirthCost)
+	end)
+	return w
+end
+
+-- ============================================================
+--  UPGRADES
+-- ============================================================
+local function buildUpgrades()
+	local w = UI.Window({ Title = "Upgrades", Emoji = "⚡", Color = Color3.fromRGB(140, 50, 255), Size = Vector2.new(620, 400), Parent = App.Root })
+	local holder = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(0, 6), Parent = w.Content })
+	list(holder, 12)
+	local rows = {}
+	for i, up in ipairs(Config.Upgrades) do
+		local row = UI.Panel({ Color = w.Card, Size = UDim2.new(1, -8, 0, 92), LayoutOrder = i, Parent = holder })
+		iconTile(row, up.Emoji, up.Color, UDim2.fromOffset(72, 72), UDim2.fromOffset(10, 10))
+		local name = UI.Text({ Text = up.Name, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -300, 0, 30), Position = UDim2.fromOffset(94, 12), Parent = row, MaxText = 28 })
+		local effect = UI.Text({ Text = "", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(200, 230, 255), Size = UDim2.new(1, -300, 0, 22), Position = UDim2.fromOffset(94, 46), Parent = row, MaxText = 20, Stroke = 2 })
+		local pips = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -300, 0, 10), Position = UDim2.fromOffset(94, 72), Parent = row })
+		UI.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 3), Parent = pips })
+		local pipFrames = {}
+		for p = 1, up.Max do
+			local pip = UI.new("Frame", { BackgroundColor3 = UI.Colors.Ink, Size = UDim2.new(1 / up.Max, -3, 1, 0), Parent = pips })
+			UI.corner(pip, UDim.new(1, 0))
+			pipFrames[p] = pip
+		end
+		local btn = UI.Button({ Text = "", Color = UI.Colors.Green, Size = UDim2.fromOffset(170, 52), Position = UDim2.new(1, -184, 0.5, -28), Parent = row, MaxText = 26,
+			OnClick = function() App.Request("Upgrade", up.Key) end })
+		rows[up.Key] = { Name = name, Effect = effect, Btn = btn, Pips = pipFrames, Def = up }
+	end
+
+	App.OnState(function(state)
+		for key, r in pairs(rows) do
+			local lvl = state.Upgrades[key] or 0
+			r.Name.Text = r.Def.Name .. "  Lv " .. lvl
+			for p, pip in ipairs(r.Pips) do
+				pip.BackgroundColor3 = p <= lvl and r.Def.Color or UI.Colors.Ink
+			end
+			local nextLvl = math.min(lvl + 1, r.Def.Max)
+			if key == "Magnet" then
+				local pass = state.Passes.Magnet == true
+				r.Effect.Text = string.format("Range %s → %s studs", Format.Short(Config.MagnetRange(lvl, pass)), Format.Short(Config.MagnetRange(nextLvl, pass)))
+			elseif key == "Speed" then
+				r.Effect.Text = "Speed " .. Config.WalkSpeed(lvl) .. " → " .. Config.WalkSpeed(nextLvl)
+			else
+				r.Effect.Text = "Coins " .. Format.Mult(Config.ValueMultiplier(lvl)) .. " → " .. Format.Mult(Config.ValueMultiplier(nextLvl))
+			end
+			if lvl >= r.Def.Max then
+				r.Btn:SetText("MAX ⭐")
+				r.Btn:SetColor(UI.Colors.Purple)
+			else
+				local cost = Config.UpgradeCost(key, lvl)
+				r.Btn:SetText("💰 " .. Format.Short(cost))
+				r.Btn:SetColor(state.Coins >= cost and UI.Colors.Green or UI.Colors.Gray)
+			end
+		end
+	end)
+	return w
+end
+
+-- ============================================================
+--  DAILY REWARDS
+-- ============================================================
+local function buildDaily()
+	local w = UI.Window({ Title = "Daily Rewards", Emoji = "🎁", Color = Color3.fromRGB(240, 40, 150), Size = Vector2.new(700, 360), Parent = App.Root })
+	local row = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 170), Position = UDim2.fromOffset(0, 10), Parent = w.Content })
+	UI.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 8), Parent = row })
+	local tiles = {}
+	for d = 1, #Config.DailyRewards do
+		local tile = UI.Panel({ Color = w.Card, Size = UDim2.new(1 / #Config.DailyRewards, -8, 1, 0), LayoutOrder = d, Parent = row })
+		UI.Text({ Text = "Day " .. d, Size = UDim2.new(1, -8, 0, 24), Position = UDim2.fromOffset(4, 8), Parent = tile, MaxText = 22 })
+		local icon = UI.new("TextLabel", { BackgroundTransparency = 1, Text = d == #Config.DailyRewards and "💎" or "🎁", TextScaled = true, Size = UDim2.fromScale(0.7, 0.4), Position = UDim2.fromScale(0.15, 0.24), Parent = tile })
+		local amount = UI.Text({ Text = "", TextColor3 = UI.Colors.Gold, Size = UDim2.new(1, -8, 0, 22), Position = UDim2.new(0, 4, 1, -54), Parent = tile, MaxText = 18 })
+		local check = UI.Text({ Text = "✔", TextColor3 = UI.Colors.Green, Visible = false, Size = UDim2.fromOffset(50, 50), Position = UDim2.fromScale(0.5, 0.45), AnchorPoint = Vector2.new(0.5, 0.5), Stroke = 4, Parent = tile })
+		tiles[d] = { Tile = tile, Icon = icon, Amount = amount, Check = check }
+	end
+	local claim = UI.Button({ Text = "CLAIM!", Color = UI.Colors.Green, Size = UDim2.fromOffset(280, 62), Position = UDim2.new(0.5, 0, 1, -76), AnchorPoint = Vector2.new(0.5, 0), Parent = w.Content,
+		OnClick = function(btn)
+			if btn.Enabled then App.Request("ClaimDaily") end
+		end })
+
+	local function refresh()
+		local state = App.State
+		if not state then return end
+		local now = os.time() + (App.ServerOffset or 0)
+		local since = now - state.Daily.Last
+		local ready = since >= 20 * 3600
+		local streak = state.Daily.Streak
+		if since > 48 * 3600 then streak = 0 end
+		local nextDay = ready and ((streak % #Config.DailyRewards) + 1) or streak
+		for d, t in ipairs(tiles) do
+			local claimed = (not ready and d <= streak) or (ready and d < nextDay)
+			local isNext = ready and d == nextDay
+			t.Check.Visible = claimed
+			t.Icon.TextTransparency = claimed and 0.6 or 0
+			UI.setColor(t.Tile, isNext and UI.Colors.Gold or (claimed and Color3.fromRGB(24, 150, 60) or w.Card))
+			t.Amount.Text = "💰" .. Format.Short(Config.EstimateEarnings(state.MaxZone, state.Stats.Total, Config.DailyRewards[d]))
+		end
+		if ready then
+			claim:SetText("🎁 CLAIM!")
+			claim:SetEnabled(true)
+		else
+			claim:SetText("⏰ " .. Format.Time(20 * 3600 - since))
+			claim:SetEnabled(false)
+		end
+		App.SetDailyBadge(ready)
+	end
+	App.OnState(refresh)
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			refresh()
+		end
+	end)
+	return w
+end
+
+-- ============================================================
+--  SETTINGS
+-- ============================================================
+local function buildSettings()
+	local w = UI.Window({ Title = "Settings", Emoji = "⚙️", Color = Color3.fromRGB(64, 96, 220), Size = Vector2.new(480, 420), Parent = App.Root })
+	local holder = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(0, 6), Parent = w.Content })
+	list(holder, 9)
+	local defs = {
+		{ "Music", "🎵", "Music", UI.Colors.Blue },
+		{ "Sounds", "🔊", "Sounds", UI.Colors.Orange },
+		{ "LowGraphics", "⚡", "Low Graphics", UI.Colors.Gold },
+		{ "HidePlayers", "👥", "Hide Players", UI.Colors.Purple },
+		{ "HidePets", "🐾", "Hide Other Pets", UI.Colors.Pink },
+	}
+	local toggles = {}
+	for i, d in ipairs(defs) do
+		local key = d[1]
+		toggles[key] = UI.Toggle({
+			Name = key, Emoji = d[2], Text = d[3], Color = d[4], RowColor = w.Card, LayoutOrder = i, Parent = holder, Value = false,
+			OnChange = function(value)
+				toggles[key]:SetValue(value)
+				App.ApplySetting(key, value)
+				App.Request("Setting", key, value)
+			end,
+		})
+	end
+	App.OnState(function(state)
+		for key, t in pairs(toggles) do
+			if state.Settings[key] ~= nil and t.Value ~= state.Settings[key] then
+				t:SetValue(state.Settings[key])
+			end
+		end
+	end)
+	return w
+end
+
+function Windows.Build(app)
+	App = app
+	return {
+		Shop = buildShop(),
+		Pets = buildPets(),
+		Index = buildIndex(),
+		Rebirth = buildRebirth(),
+		Upgrades = buildUpgrades(),
+		Daily = buildDaily(),
+		Settings = buildSettings(),
+	}
+end
+
+return Windows
+]]></ProtectedString></Properties></Item>
+</Item>
+</Item>
+</Item>
+<Item class="Lighting" referent="RBX00000011"><Properties><string name="Name">Lighting</string><token name="Technology">4</token></Properties></Item>
+</roblox>
